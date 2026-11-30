@@ -8,9 +8,10 @@ const zip = ["previewFailureMessages", "binaryPreview.worker", "document.worker"
   "zipError"];
 const expected = [
   ...zip.map(chunk => [[chunk], "broad", "Preview limited to files under 50 MB.", '"file-too-large":']),
-  // paletteSearch.ts can be shared by either chunk. Consume this source occurrence only once.
-  [["projectGrouping", "threadSearch"], "label", "Project", 'field:`project`,label:`Project`,text:'],
-  [["utils"], "broad", "File comment", 'new Map([[`File comment`,'],
+  // paletteSearch.ts can be shared by any of these chunks (5452 moves it with sourceControlPresentation).
+  // Consume this source occurrence only once.
+  [["projectGrouping", "threadSearch", "sourceControlPresentation"], "label", "Project", 'field:`project`,label:`Project`,text:'],
+  [["utils", "button"], "broad", "File comment", 'new Map([[`File comment`,'],
   // The EIP-1193 wallet fallback in Clerk's managed sign-in shell is library text, not Chronos UI.
   ...[1, 2].map(() => [["ElectronManagedAuthShell"], "broad", "Unspecified error message.", "{standard:`EIP-3085`,"]),
 ];
