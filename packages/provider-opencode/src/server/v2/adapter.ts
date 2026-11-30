@@ -2821,7 +2821,15 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         state.rules?.some(
           (rule) => rule.action === "*" && rule.resource === "*" && rule.effect === "allow",
         ) &&
-        state.rules.every((rule) => rule.effect === "allow" || rule.action.startsWith("t3-code-"))
+        // chronos: thread isolation denies only MCP tools (T3 and per-thread user servers) and
+        // switched-off skills, never the local tool asked about.
+        state.rules.every(
+          (rule) =>
+            rule.effect === "allow" ||
+            rule.action.startsWith("t3-code-") ||
+            rule.action.startsWith("t3u-") ||
+            rule.action === "skill",
+        )
       ) {
         const accepted = yield* deliver(
           client.permission.reply({
