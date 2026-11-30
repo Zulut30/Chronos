@@ -654,6 +654,44 @@ describe("V2 session presentation", () => {
     ).toEqual([workspacePreparationItem.id]);
   });
 
+  // chronos: sign-in requests of unused MCP servers flooded the chat, saved threads included.
+  it("keeps MCP sign-in notices out of the timeline", () => {
+    const now = DateTime.makeUnsafe("2026-06-20T00:00:00.000Z");
+    const notice = (id: string, ordinal: number, mcpSignIn?: { server: string }) =>
+      ({
+        id: TurnItemId.make(id),
+        threadId: ThreadId.make("thread-mcp"),
+        runId: RunId.make("run-mcp"),
+        nodeId: null,
+        providerThreadId: null,
+        providerTurnId: null,
+        nativeItemRef: null,
+        parentItemId: null,
+        ordinal,
+        status: "completed" as const,
+        title: null,
+        startedAt: now,
+        completedAt: now,
+        updatedAt: now,
+        type: "system_notice" as const,
+        message: `Notice ${id}`,
+        ...(mcpSignIn ? { mcpSignIn } : {}),
+      }) satisfies OrchestrationV2TurnItem;
+    const items = [notice("item-sign-in", 0, { server: "linear" }), notice("item-warning", 1)];
+    const entries = deriveTimelineEntriesFromVisibleTurnItems({
+      visibleTurnItems: items.map((item, position) => ({
+        position,
+        visibility: "local" as const,
+        sourceThreadId: item.threadId,
+        sourceItemId: item.id,
+        item,
+      })),
+      optimisticMessages: [],
+    });
+
+    expect(entries.map((entry) => entry.id)).toEqual([items[1]!.id]);
+  });
+
   it.each(["pending", "running", "completed"] as const)(
     "shows a %s todo update in the timeline where the agent wrote it",
     (stepStatus) => {

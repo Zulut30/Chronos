@@ -599,6 +599,8 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
     const { item } = row;
     if (turnItemIsWorkspacePreparation(item) && !item.deferredWork) continue;
     if (item.type === "checkpoint") continue;
+    // chronos: sign-in requests of unused MCP servers flooded the chat, saved threads included.
+    if (item.type === "system_notice" && item.mcpSignIn !== undefined) continue;
     if (
       item.type === "user_message" &&
       item.inputIntent === "queued_turn" &&
