@@ -36,6 +36,73 @@ test("cold browser startup and navigation get independent IPC requests", async (
   assert.equal(navigations, 1);
 });
 
+test("a cold launch past the CLI read deadline is awaited once more without a second visit", async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "chronos-slow-launch-"));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const session = {
+    kind: "web",
+    id: randomUUID(),
+    host: "localhost",
+    target: "http://localhost:8000",
+    socketDir: dir,
+  };
+  // The daemon waits up to 30s for DevToolsActivePort alone, and the CLI reads for 30s.
+  // A 34s cold Chromium therefore reports outcome_unknown although the launch completes.
+  let clock = 0;
+  let browserReadyAt = null;
+  const calls = [];
+  const native = makeNative(dir, dir, async (_file, args) => {
+    const open = args.indexOf("open");
+    if (open === -1) return { data: { url: session.target } };
+    const target = args[open + 1];
+    calls.push(target ?? "launch");
+    if (target === undefined) {
+      browserReadyAt ??= clock + 34_000;
+      const finished = Math.max(clock, browserReadyAt);
+      if (finished - clock > 30_000) {
+        clock += 30_000;
+        throw Error("outcome_unknown");
+      }
+      clock = finished;
+      return {};
+    }
+    assert.ok(browserReadyAt !== null && clock >= browserReadyAt, "navigation waits for the browser");
+    return {};
+  });
+  await native(session, "open", { target: session.target }, new AbortController().signal);
+  assert.deepEqual(calls, ["launch", "launch", session.target]);
+
+  const failing = makeNative(dir, dir, async (_file, args) => {
+    if (args.includes("open")) throw Error("outcome_unknown");
+    return { data: { url: session.target } };
+  });
+  await assert.rejects(
+    failing(session, "open", { target: session.target }, new AbortController().signal),
+    /outcome_unknown/,
+  );
+});
+
+test("tool failures report their machine codes, not values", async () => {
+  const { execute } = require("./native.cjs");
+  const run = (reply) =>
+    execute(
+      process.execPath,
+      ["-e", `process.stdout.write(${JSON.stringify(JSON.stringify(reply))});process.exitCode=1`],
+      { env: process.env, cwd: os.tmpdir(), signal: new AbortController().signal },
+    );
+  // agent-browser places the code beside a free-text error, agent-desktop nests it.
+  await assert.rejects(
+    run({ success: false, error: "secret C:\\path value", code: "outcome_unknown" }),
+    { message: "outcome_unknown" },
+  );
+  await assert.rejects(run({ ok: false, error: { code: "ELEMENT_NOT_FOUND" } }), {
+    message: "ELEMENT_NOT_FOUND",
+  });
+  await assert.rejects(run({ success: false, error: "C:\\Users\\name", code: "../x" }), {
+    message: "Инструмент не подтвердил действие.",
+  });
+});
+
 test("policy binds refs, requires trusted approval in every mode, and cancels pending actions on stop", async (t) => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "chronos-policy-"));
   const socket =
