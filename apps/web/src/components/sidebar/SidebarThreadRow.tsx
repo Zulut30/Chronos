@@ -1932,6 +1932,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     );
   }
 
+  // chronos: built during render; the deferred card contents below only place them.
+  const leadingTopItems = renderLine("top", topTokens.slice(0, leadingTopTokens));
+  const trailingTopItems = renderLine("top", topTokens.slice(leadingTopTokens));
   return (
     <li
       data-thread-item={threadKey}
@@ -2000,13 +2003,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                     the card. */}
                 <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
                   {draftIndicator}
-                  {renderLine("top", topTokens.slice(0, leadingTopTokens))}
+                  {leadingTopItems}
                   {/* Left of the status slot, the pin would slide when hover swaps the
                       label for the wider row controls. */}
                   {pinIndicator}
                   {pinButton}
                   {hostPressureIcon}
-                  {renderLine("top", topTokens.slice(leadingTopTokens))}
+                  {trailingTopItems}
                 </div>
                 {sortable?.isDragging ? (
                   dragDestination

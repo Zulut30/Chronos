@@ -262,7 +262,7 @@ export const make = Effect.gen(function* () {
       scopeNoun: "board",
       credential: { label: "API key:token", helpUrl: "https://trello.com/power-ups/admin" },
     },
-    probeCredential: Effect.fn("Trello.probe")(function* (token) {
+    probeCredential: Effect.fn("Trello.probe")(function* ({ token }) {
       const me = yield* rest("connect", "members/me", Member, {
         token,
         query: { fields: MEMBER_FIELDS },
