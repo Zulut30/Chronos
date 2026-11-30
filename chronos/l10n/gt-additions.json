@@ -45,7 +45,8 @@
     "Could not load workflow runs": "Не удалось загрузить список запусков",
     "Loading workflow runs…": "Загружаем список запусков…",
     "Connect an environment to see its workflow runs.": "Подключите окружение, чтобы увидеть историю запусков воркфлоу.",
-    "Update this server before starting multiple models.": "Чтобы запустить несколько моделей одновременно, обновите сервер."
+    "Update this server before starting multiple models.": "Чтобы запустить несколько моделей одновременно, обновите сервер.",
+    "Stopped by user": "По команде пользователя"
   },
   "threadDetails": {
     "Usage limits": "Лимиты",

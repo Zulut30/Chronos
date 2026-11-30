@@ -1,23 +1,24 @@
-import { useState, type ReactNode } from "react";
-import { cn } from "~/lib/utils";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
-/** The accessible row and drag target stay mounted while expensive card controls are offscreen. */
+/**
+ * The accessible row and drag target stay mounted while expensive card controls are offscreen.
+ * The host's card box (class and height variable) is kept, so the placeholder holds the same height.
+ */
 export function SidebarCardContents({
-  renderContents, compact, title, children,
+  renderContents, title, className, style, children,
 }: {
   renderContents: boolean;
-  compact: boolean;
   title: string;
+  className: string;
+  style?: CSSProperties;
   children: () => ReactNode;
 }) {
   const [containsFocus, setContainsFocus] = useState(false);
   const visible = renderContents || containsFocus;
   return (
     <div
-      className={cn(
-        "relative z-10 h-[4.875rem] px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
-        compact && (visible ? "h-auto" : "h-[3.75rem]"),
-      )}
+      className={className}
+      style={style}
       onFocusCapture={() => setContainsFocus(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setContainsFocus(false);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { chatMarkdownImageSources } from "@t3tools/shared/markdownPipeline";
 
-import { guestHostImageType, repliesShowImage } from "./guestAttachments.ts";
+import { classifyGuestUploads, guestHostImageType, repliesShowImage } from "./guestAttachments.ts";
 
 describe("guest host images", () => {
   it.each([
@@ -41,5 +41,15 @@ describe("guest host images", () => {
     const served = guestHostImageType(path) !== null &&
       repliesShowImage(path, [{ text }], (reply) => chatMarkdownImageSources(reply.text));
     expect(served ? guestHostImageType(path) : null).toBe(type);
+  });
+});
+
+describe("guest upload names", () => {
+  it("cuts a long name between characters, never inside an emoji", () => {
+    const name = `${"a".repeat(254)}\u{1F600}.txt`;
+    const classified = classifyGuestUploads([
+      { name, contentType: "text/plain", sizeBytes: 1, header: new Uint8Array([0x61]) },
+    ]);
+    expect(classified.ok && classified.attachments[0]?.name).toBe("a".repeat(254));
   });
 });

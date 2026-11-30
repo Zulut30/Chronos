@@ -161,3 +161,18 @@ it("unifies Olympus dark typography, removes serif fallbacks, sets auto smoothin
   expect(getComputedStyle(root).getPropertyValue("-webkit-font-smoothing")).toBe("auto");
   expect(Number(thinStyle.fontWeight)).toBeGreaterThanOrEqual(400);
 });
+
+it("keeps @position-try rules, whose descriptors are not indexable", () => {
+  using _css = { [Symbol.dispose]: () => applyThemeCss(undefined) };
+
+  expect(() =>
+    applyThemeCss(`
+      @position-try --tip-top { position-area: top span-right; justify-self: start; }
+      :root { color: rgb(1, 2, 3); }
+    `),
+  ).not.toThrow();
+  const themeCssText = document.adoptedStyleSheets
+    .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+    .join("\n");
+  expect(themeCssText).toContain("@position-try --tip-top");
+});

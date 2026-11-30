@@ -17,8 +17,9 @@ const isRuleParent = (rule: CSSRule): rule is CSSRule & RuleParent =>
   "cssRules" in rule && "deleteRule" in rule && !(rule instanceof CSSKeyframesRule);
 
 // A shorthand holding var() leaves its longhands reading "" until substitution.
+// item(), not indexing: Chromium's CSSPositionTryDescriptors returns undefined by index.
 function pendingLonghands(style: CSSStyleDeclaration): string[] {
-  return Array.from(style).filter(
+  return Array.from({ length: style.length }, (_, index) => style.item(index)).filter(
     (property) => !property.startsWith("--") && style.getPropertyValue(property) === "",
   );
 }
@@ -117,9 +118,16 @@ export function applyThemeCss(css: string | undefined): void {
   }
   const next = css ?? "";
   if (next === appliedCss) return;
+  try {
+    themeSheet.replaceSync(withoutFetchingShorthands(next));
+    stripFetches(themeSheet);
+  } catch (error) {
+    // A half-cleaned sheet can still fetch; leave none applied so the next call retries.
+    themeSheet.replaceSync("");
+    appliedCss = "";
+    throw error;
+  }
   appliedCss = next;
-  themeSheet.replaceSync(withoutFetchingShorthands(next));
-  stripFetches(themeSheet);
   // chronos: Olympus 4774 styles the limit rows as divs. In 5209 they also link to /usage.
   if (next.includes("#thread-details-usage-heading")) {
     const sections =

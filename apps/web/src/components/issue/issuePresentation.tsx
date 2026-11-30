@@ -4,7 +4,7 @@ import { useGT } from "gt-react";
 import { Columns3Icon, CircleCheckIcon, CircleDotIcon, CircleSlashIcon, TicketIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
-import { LinearIcon, type Icon } from "~/components/Icons";
+import { JiraIcon, LinearIcon, type Icon } from "~/components/Icons";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
 
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -17,6 +17,7 @@ const STANDALONE_TRACKERS: Partial<Record<string, { providerName: string; Icon: 
   // chronos: standalone Trello presentation.
   trello: { providerName: "Trello", Icon: Columns3Icon },
   linear: { providerName: "Linear", Icon: LinearIcon },
+  jira: { providerName: "Jira", Icon: JiraIcon },
 };
 
 /** A git host's tracker wears the host's own icon and name; a standalone tracker wears its kind. */

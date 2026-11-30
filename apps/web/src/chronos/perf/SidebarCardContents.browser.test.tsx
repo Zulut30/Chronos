@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import "~/index.css";
@@ -6,7 +7,8 @@ import { SidebarCardContents } from "./SidebarCardContents";
 
 it("retains focused sidebar controls outside the viewport and restores the full card", async () => {
   const contents = vi.fn(() => <button>Open changes</button>);
-  const card = (visible: boolean) => <SidebarCardContents renderContents={visible} compact={false} title="Thread">
+  const card = (visible: boolean) => <SidebarCardContents renderContents={visible} title="Thread"
+    className="relative h-(--sidebar-card-height)" style={{ "--sidebar-card-height": "78px" } as CSSProperties}>
     {contents}
   </SidebarCardContents>;
   const view = await render(card(false));

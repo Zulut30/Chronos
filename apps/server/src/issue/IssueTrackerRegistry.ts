@@ -2,6 +2,7 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { IssueTrackerKind } from "@t3tools/contracts";
+import * as JiraDriver from "@t3tools/issue-tracker-jira/server/driver";
 // chronos: standalone Trello driver.
 import * as TrelloDriver from "../chronos/issue-trello/driver.ts";
 import * as LinearDriver from "@t3tools/issue-tracker-linear/server/driver";
@@ -38,8 +39,8 @@ export function fromTrackers(
 }
 
 /** Trackers that are not a git host's own. Each signs requests with a credential from Settings. */
-// chronos: register Trello alongside Linear.
-const STANDALONE_TRACKERS = [LinearDriver.make, TrelloDriver.make];
+// chronos: register Trello alongside Linear and Jira.
+const STANDALONE_TRACKERS = [LinearDriver.make, JiraDriver.make, TrelloDriver.make];
 
 const make = Effect.gen(function* () {
   const drivers = yield* BuiltInDrivers.SourceControlDrivers;
