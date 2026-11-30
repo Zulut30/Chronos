@@ -175,7 +175,7 @@
   {
     "selector": "[data-model-picker-provider]",
     "owner": "apps/web/src/components/chat/ModelPickerSidebar.tsx",
-    "marker": "data-model-picker-provider={entry.instanceId}",
+    "marker": "data-model-picker-provider={",
     "modules": [
       "28-model-account.js"
     ]

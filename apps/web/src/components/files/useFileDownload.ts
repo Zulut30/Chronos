@@ -19,6 +19,8 @@ export function useFileDownload(environmentId: EnvironmentId | null) {
     reportFailure: false,
     refresh: true,
   });
+  // chronos(olympus): 40-files already offers «Скачать» in these menus and the preview header.
+  if ("__olyFiles" in globalThis) return null;
   if (!canReadFiles || environmentId === null) return null;
   return (cwd: string, filePath: string | Promise<string>) =>
     void (async () => {

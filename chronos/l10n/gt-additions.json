@@ -46,9 +46,20 @@
     "Loading workflow runs…": "Загружаем список запусков…",
     "Connect an environment to see its workflow runs.": "Подключите окружение, чтобы увидеть историю запусков воркфлоу.",
     "Update this server before starting multiple models.": "Чтобы запустить несколько моделей одновременно, обновите сервер.",
-    "Stopped by user": "По команде пользователя"
+    "Stopped by user": "По команде пользователя",
+    "Allow usage access to show this agent's limits.": "Разрешите доступ к расходу, чтобы показать лимиты этого агента.",
+    "Usage access": "Доступ к расходу",
+    "Usage access for {provider}": "Доступ к расходу для {provider}",
+    "Could not save usage access": "Не удалось сохранить доступ к расходу",
+    "Show agent usage?": "Показывать расход агентов?",
+    "Also show my usage stats from these agents, which can read their sign-in to check limits": "Также показывать статистику расхода этих агентов — для проверки лимитов могут читаться их данные входа",
+    "Reads its usage database, and its Go key to ask OpenCode for your Go limits.": "Читает базу данных расхода, а также ключ Go, чтобы узнать у OpenCode ваши лимиты Go.",
+    "Usage database and Go key": "База данных расхода и ключ Go",
+    "Asks Cursor for your account's usage, using the API key you gave T3 Code.": "Запрашивает у Cursor расход вашего аккаунта с API-ключом, который вы указали в T3 Code.",
+    "Account usage from Cursor": "Расход аккаунта из Cursor"
   },
   "threadDetails": {
+    "Tasks": "Задачи агента",
     "Usage limits": "Лимиты",
     "Lineage": "Связанные треды",
     "Lineage · {runningCount} running": "Связанные треды · {runningCount} в работе",
