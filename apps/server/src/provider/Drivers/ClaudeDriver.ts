@@ -342,11 +342,8 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     const creditBlocks = new WeakMap<NonNullable<ClaudeCapabilitiesProbe["usage"]>, unknown>();
     // chronos: project grants at the current time, but fetch them once per SDK observation.
     // Reset credits need Claude's sign-in token, which T3 reads only with usage access.
-    const readResetCredits = (
-      version: string,
-      usage: NonNullable<ClaudeCapabilitiesProbe["usage"]>,
-    ) =>
-      Effect.gen(function* () {
+    const readResetCredits = Effect.fn("ClaudeDriver.readResetCredits")(
+      function* (version: string, usage: NonNullable<ClaudeCapabilitiesProbe["usage"]>) {
         if (!(yield* usageAccess)) return undefined;
         if (!creditBlocks.has(usage)) {
           const block = yield* ClaudeResetCredits.readClaudeResetCreditBlock(configDir, version);
@@ -356,11 +353,11 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
           creditBlocks.get(usage),
           yield* Clock.currentTimeMillis,
         );
-      }).pipe(
-        Effect.provideService(HttpClient.HttpClient, httpClient),
-        Effect.provideService(FileSystem.FileSystem, fileSystem),
-        Effect.provideService(Path.Path, path),
-      );
+      },
+      Effect.provideService(HttpClient.HttpClient, httpClient),
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
 
     const checkProvider = catalogService.refreshInBackground.pipe(
       Effect.andThen(
