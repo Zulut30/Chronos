@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const {app,shell,nativeImage} = require("electron");
+const {writeShortcut} = require("./shortcut-write.cjs");
 
 function iconFile(bytes) {
   const header=Buffer.alloc(22);
@@ -40,7 +41,7 @@ function remove(id,titles) {
   const icons=path.join(app.getPath("userData"),"artifact-icons");
   for (const ext of [".ico",".json"]) fs.rmSync(path.join(icons,id+ext),{force:true});
 }
-function install(id,metadata,iconData,theme,titles) {
+async function install(id,metadata,iconData,theme,titles) {
   if (process.platform !== "win32") throw Error("Ярлыки доступны в Windows");
   const png=nativeImage.createFromDataURL(iconData);
   if (png.isEmpty() || png.getSize().width !== 64 || png.getSize().height !== 64) throw Error("Некорректный значок");
@@ -64,7 +65,7 @@ function install(id,metadata,iconData,theme,titles) {
     let file=path.join(dir,name+".lnk");
     if (fs.existsSync(file) && !matches(file,args)) file=path.join(dir,name+" ("+id+").lnk");
     if (fs.existsSync(file) && !matches(file,args)) throw Error("Ярлык с таким именем уже существует");
-    if (!shell.writeShortcutLink(file,fs.existsSync(file) ? "update" : "create",properties)) throw Error("Не удалось записать ярлык");
+    await writeShortcut(()=>shell.writeShortcutLink(file,fs.existsSync(file) ? "update" : "create",properties));
     written.add(file.toLowerCase());
   }
   for (const file of previous) if (!written.has(file.toLowerCase())) fs.rmSync(file,{force:true});

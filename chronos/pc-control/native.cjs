@@ -38,8 +38,12 @@ function execute(file, args, { env, cwd, signal, stdin = "" }) {
     });
     let stdout = Buffer.alloc(0);
     let over = false;
+    let late = false;
     const kill = () => child.kill();
-    const timeout = setTimeout(kill, 32000).unref();
+    const timeout = setTimeout(() => {
+      late = true;
+      kill();
+    }, 32000).unref();
     signal.addEventListener("abort", kill, { once: true });
     child.stdout.on("data", (data) => {
       if (over) return;
@@ -69,12 +73,15 @@ function execute(file, args, { env, cwd, signal, stdin = "" }) {
         reply.ok === false ||
         reply.success === false
       ) {
-        const reason = reply?.error?.code;
+        // agent-desktop nests its code in error; agent-browser reports it beside a free-text error.
+        const reason = reply?.error?.code ?? reply?.code;
         return reject(
           new Error(
-            typeof reason === "string" && /^[A-Z_]{1,60}$/.test(reason)
+            typeof reason === "string" && /^[A-Za-z_]{1,60}$/.test(reason)
               ? reason
-              : "Инструмент не подтвердил действие.",
+              : late && !signal.aborted
+                ? "Инструмент не ответил вовремя."
+                : "Инструмент не подтвердил действие.",
           ),
         );
       }
@@ -290,7 +297,15 @@ function makeNative(tools, stateDir, runBrowser = execute) {
     if (op === "open") {
       // A single navigate shares the CLI's 30s IPC deadline with implicit Chromium startup.
       // A bare open acknowledges launch first, without visiting the target twice.
-      await exec(["open"]);
+      try {
+        await exec(["open"]);
+      } catch (error) {
+        // The daemon may wait 30s for a cold Chromium alone, so the CLI can give up while launch
+        // still completes. Launch is idempotent and the daemon serializes commands, so a second
+        // request waits for the first and reuses its browser. Navigation is never repeated.
+        if (signal.aborted) throw error;
+        await exec(["open"]);
+      }
       await exec(["open", request.target]);
       if (new URL((await exec(["get", "url"])).data.url).origin !== session.target)
         throw new Error("Сайт перешёл на другой адрес.");
@@ -327,4 +342,4 @@ function makeNative(tools, stateDir, runBrowser = execute) {
   };
 }
 
-module.exports = { makeNative, desktopRefs, checkAvailability };
+module.exports = { makeNative, desktopRefs, checkAvailability, execute };

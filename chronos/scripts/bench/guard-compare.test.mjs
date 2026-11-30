@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -13,6 +13,19 @@ test("relative noise, absolute limits and zero process tolerance", () => {
   assert(!compare({ delta: 0 }, 8, 9));
   assert(!compare({ direction: "min", delta: 3, min: 47 }, 49, 46));
   assert(!compare(time, null, 100));
+});
+
+test("idle draft budget absorbs runner spread and rejects perpetual animation", () => {
+  const { rules } = JSON.parse(readFileSync(new URL("../../perf-budget.json", import.meta.url)));
+  const total = rules["darkDraft.total.cpuPct"], gpu = rules["darkDraft.gpu.cpuPct"];
+  // Medians of healthy pairs in runs 46028834772–46066829911 lie in 4.01–6.34 % of one core.
+  for (const [before, after] of [[109.25, 6.03], [5.15, 5.36], [4.16, 4.32], [6.34, 6.39]]) assert(compare(total, before, after));
+  // Perpetual theme animation measured 109 % with 100 % in the GPU process (run 46014310071).
+  for (const [totalBefore, gpuBefore] of [[4.16, 0], [6.34, 0.05], [109.25, 100.57]]) {
+    assert(!compare(total, totalBefore, 10.5));
+    assert(!compare(gpu, gpuBefore, 100));
+  }
+  assert(!compare(total, 4.16, 6.4), "a healthy base still allows only +2 points");
 });
 
 test("requires all three valid rounds including benchmark postconditions", t => {

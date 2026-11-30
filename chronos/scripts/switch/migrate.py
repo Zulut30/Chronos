@@ -128,6 +128,23 @@ def before_write():
     check_unowned(T3 / "userdata")
 
 
+def ensure_closed():
+    # Either app holds its profile files open. Name it instead of reporting a copy error type.
+    for exe, name in ((CHRONOS, "Chronos"), (OLYMPUS, "Olympus")):
+        require(not desktop_processes(exe), f"Во время перехода запущен {name}. Закройте его и повторите.")
+
+
+def closed_step(action, *args):
+    ensure_closed()
+    try:
+        action(*args)
+    except Exception:
+        # An app opened during the step explains a locked or changed file better than its exception.
+        ensure_closed()
+        raise
+    ensure_closed()
+
+
 def stash(path, dest):
     check_path(path)
     check_path(dest)
@@ -157,12 +174,13 @@ def switch():
            "autostart": [], "running": sorted(active_services)}
     save(doc)
     close_desktop(OLYMPUS)
+    ensure_closed()
     before_write()
     say("Olympus закрыт. Создаётся и сверяется резервная копия вместе с WAL.")
     with cold_database_files(T3 / "userdata"):
-        enroll(b, doc, "userdata", T3 / "userdata")
-    enroll(b, doc, "olympus-profile", SOURCE)
-    enroll(b, doc, "chronos-profile", PROFILE)
+        closed_step(enroll, b, doc, "userdata", T3 / "userdata")
+    closed_step(enroll, b, doc, "olympus-profile", SOURCE)
+    closed_step(enroll, b, doc, "chronos-profile", PROFILE)
     for i, (path, (new, _, _)) in enumerate(changes().items()):
         if new is None:
             continue
@@ -178,6 +196,7 @@ def switch():
     for rel in IMPORT:
         require(not (T3 / rel).exists() or not (T3 / "caches/t3-customizations" / rel).exists(),
                 "Есть две версии данных встроенного сервиса. Требуется сверка.")
+    ensure_closed()
     before_write()
     doc["phase"] = "services"
     save(doc)
@@ -185,12 +204,12 @@ def switch():
         stash(STARTUP / vbs, b / "startup" / vbs)
     stop_legacy(T3, active_services)
     for rel in STORES:
-        enroll(b, doc, "stores/" + rel, T3 / rel)
+        closed_step(enroll, b, doc, "stores/" + rel, T3 / rel)
     before_write()
     doc["phase"] = "applying"
     save(doc)
-    stash(PROFILE, b / "previous-profile")
-    copy_verified(b / "original/olympus-profile", PROFILE)
+    closed_step(stash, PROFILE, b / "previous-profile")
+    closed_step(copy_verified, b / "original/olympus-profile", PROFILE)
     stats = verify_profile(CHRONOS, b / "original/userdata", T3 / "userdata", b / "original/olympus-profile", PROFILE)
     say(f"Настройки провайдеров совпали. SSH-профилей — {stats['sshProfiles']}, "
         f"relay-маршрутов — {stats['relayTargets']}, защищённых записей — {stats['protectedEntries']}. "
@@ -207,6 +226,7 @@ def switch():
         require(digest(target) == digest(b / "original" / key), "Конфигурация агента изменилась во время перехода.")
         atomic(target, (b / "prepared" / key).read_bytes())
     atomic(MARKER, b"1\n")
+    ensure_closed()
     before_write()
     require(not listeners(), "Порты встроенных сервисов заняты.")
     desktop = launch(CHRONOS, ["--verify-t3-profile"])

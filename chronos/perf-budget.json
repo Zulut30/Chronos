@@ -15,7 +15,7 @@
     "darkDraft.total.cpuPct": {
       "unit": "% core",
       "delta": 2,
-      "max": 6
+      "max": 10
     },
     "darkDraft.gpu.cpuPct": {
       "unit": "% core",

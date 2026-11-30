@@ -497,6 +497,29 @@ async function maybeDismissOnboarding(client, readyProvider, verifyRussianNotice
   return { dismissed: false, detail: "Still on /welcome after clicking skip button" };
 }
 
+// A fresh profile hydrates before FirstRunGate chooses the wizard, and the gate redirects only
+// from the home route. Wait until completion is saved, so no later visit to home reopens setup.
+async function settleOnboarding(client, readyProvider, verifyRussianNotice, timeoutMs = 45_000) {
+  const deadline = Date.now() + timeoutMs;
+  let result = { dismissed: false };
+  let welcome = false;
+  while (Date.now() < deadline) {
+    const state = await client.probe("onboardingState");
+    if (state?.completed && state.pathname !== "/welcome") return { ...result, settled: true };
+    if (state?.pathname === "/welcome") {
+      welcome = true;
+      const res = await client.probe("dismissOnboarding", { readyProvider, verifyRussianNotice });
+      result = res?.clicked ? { dismissed: true, clickedText: res.clickedText } : { ...result, detail: res };
+    }
+    await client.pumpFrames(1, 250);
+  }
+  const state = await client.probe("onboardingState");
+  // Setup that was shown but never saved its completion would greet the user again.
+  if (welcome) throw new Error("First-run setup did not save its completion: " + JSON.stringify({ state, ...result }));
+  console.warn("First-run decision did not settle: " + JSON.stringify(state));
+  return { ...result, settled: false };
+}
+
 function extractVersionFromUserAgent(ua) {
   if (!ua) return null;
   const m = /Chronos(?:Nightly)?\/([^\s]+)/i.exec(ua);
@@ -575,7 +598,7 @@ async function run() {
     }
 
     let appInfo = await waitForAppHydrated(client, opts.launch ? opts.launchTimeoutMs : 20_000);
-    const onboarding = await maybeDismissOnboarding(client, opts.requireProvider, opts.verifyOlympus);
+    const onboarding = await settleOnboarding(client, opts.requireProvider, opts.verifyOlympus);
     if (onboarding.dismissed) {
       await settleScreen(client, 800);
       appInfo = await client.probe("appInfo");
