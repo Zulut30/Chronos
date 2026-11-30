@@ -3,7 +3,9 @@ import { stripVTControlCharacters } from "node:util";
 
 // Match the old occurrence at its use site. A second identical English label is still new.
 const zip = ["previewFailureMessages", "binaryPreview.worker", "document.worker", "imageDecode.worker",
-  "largeText.worker", "officePreview.worker", "presentation.worker", "spreadsheet.worker"];
+  "largeText.worker", "officePreview.worker", "presentation.worker", "spreadsheet.worker",
+  // T3 5452 keeps the English log text of each ZipError code in a shared chunk; the UI reads GT.
+  "zipError"];
 const expected = [
   ...zip.map(chunk => [[chunk], "broad", "Preview limited to files under 50 MB.", '"file-too-large":']),
   // paletteSearch.ts can be shared by either chunk. Consume this source occurrence only once.
