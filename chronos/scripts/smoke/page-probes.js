@@ -398,6 +398,16 @@
       return { wasWelcome: true, clicked: true, clickedText: (target.innerText || "").trim() };
     }
 
+    case "onboardingState": {
+      let completedAt = null;
+      try {
+        completedAt = (await globalThis.desktopBridge?.getClientSettings?.())?.onboardingCompletedAt ?? null;
+      } catch {
+        // Ignore bridge unavailability.
+      }
+      return { pathname: globalThis.__TSR_ROUTER__?.state?.location?.pathname ?? null, completed: completedAt !== null };
+    }
+
     case "ensureDraft": {
       const start = [...document.querySelectorAll("button")].find((button) =>
         isElementVisible(button) && !button.disabled &&
