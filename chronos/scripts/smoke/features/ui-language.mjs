@@ -72,14 +72,13 @@ export async function check({ client, opts, viewport }) {
     await until("Codex enablement switch", async () => ["true", "false"].includes(await checked()));
     const enabled = await checked() === "true";
     try {
-      if (enabled) {
-        await click(codex);
-        await until("Codex disabled in the smoke profile", async () => await checked() === "false");
-      }
+      if (enabled) await click(codex);
       await route("/");
       return await readUpdateTooltip(locale);
     } finally {
       if (enabled) {
+        // The workspace can return home when its last provider is disabled.
+        // Read the saved off state after reopening Settings, then restore it.
         await route("/settings/providers");
         await click(codex + '[aria-checked=false]');
         await until("Codex restored in the smoke profile", async () => await checked() === "true");
