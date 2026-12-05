@@ -1213,11 +1213,92 @@ export function buildRemoteNodeEnvScript(input?: RemoteT3RunnerOptions): string 
   );
 }
 
-export function buildRemoteLaunchScript(input?: RemoteT3RunnerOptions): string {
-  if (input?.existingServerOnly)
-    return `set -eu
-if ! command -v node >/dev/null 2>&1; then
-  exec python3 - <<'PY'
+// chronos: both record readers hand argv to the same resolver as positional arguments.
+const BORROWED_PAIRING_CLI = `set -eu
+pid=$1
+version=$2
+shift 2
+t3_home="$HOME/.t3"
+executable() { [ -f "$1" ] && [ -x "$1" ]; }
+pair() { exec "$@" auth pairing create --base-dir "$t3_home" --json; }
+
+if [ "$#" -gt 0 ]; then
+  cli=$1
+  shift
+  case "$cli" in
+    /*) ;;
+    */*) cli="/proc/$pid/cwd/$cli" ;;
+    *) cli="" ;;
+  esac
+  if ! executable "$cli"; then
+    cli=$(readlink "/proc/$pid/exe" 2>/dev/null) || cli=""
+    cli=\${cli%" (deleted)"}
+  fi
+  # Relative Node entrypoints and flags must resolve in the server's working directory.
+  if executable "$cli" && { [ "$#" -eq 0 ] || cd "/proc/$pid/cwd"; }; then pair "$cli" "$@"; fi
+elif [ ! -r "/proc/$pid/cmdline" ]; then
+  args=$(ps -ww -o args= -p "$pid" 2>/dev/null) || args=""
+  case "$args " in
+    *" serve "*)
+      before="$args "
+      before=\${before%%" serve "*}
+      case "$before" in /*) if executable "$before"; then pair "$before"; fi ;; esac
+      # ps flattens argv. Split only where both the Node executable and its script exist.
+      rest=$before
+      while [ "\${rest#* }" != "$rest" ]; do
+        rest=\${rest#* }
+        case "$rest" in /*) ;; *) continue ;; esac
+        node=\${before%" $rest"}
+        case "$node" in
+          node) node=$(command -v node) || continue ;;
+          */node) ;;
+          *) continue ;;
+        esac
+        if executable "$node" && [ -f "$rest" ]; then pair "$node" "$rest"; fi
+      done
+      ;;
+  esac
+fi
+
+versions="$t3_home/runtime/versions"
+installed() {
+  executable "$versions/$1/t3" && [ "$(cat "$versions/$1/.install-complete" 2>/dev/null)" = "$1" ]
+}
+chronos_install() {
+  case "$1" in "$version".chronos.*) ;; *) return 1 ;; esac
+  case "\${1#"$version".chronos.}" in ""|*[!0-9]*) return 1 ;; esac
+  installed "$1"
+}
+case "$version" in
+  ""|.|*..*|*[!0-9A-Za-z._-]*) ;;
+  *)
+    owner="$t3_home/ssh-launch/.chronos-runtime"
+    if [ -f "$owner" ] && read -r owner_pid archive < "$owner" &&
+       [ "$owner_pid" = "$pid" ] && chronos_install "$archive"; then
+      pair "$versions/$archive/t3"
+    fi
+    if installed "$version"; then pair "$versions/$version/t3"; fi
+    revision=$(
+      for dir in "$versions/$version".chronos.*; do
+        archive=\${dir##*/}
+        if chronos_install "$archive"; then printf '%s\\n' "\${archive#"$version".chronos.}"; fi
+      done | sort -rn | head -n 1
+    )
+    if [ -n "$revision" ]; then pair "$versions/$version.chronos.$revision/t3"; fi
+    cli=$(command -v t3) || cli=""
+    if executable "$cli" && reported=$("$cli" --version 2>/dev/null) && [ "$reported" = "t3 v$version" ]; then
+      pair "$cli"
+    fi
+    ;;
+esac
+echo "Chronos could not identify an installed CLI for the running T3 server." >&2
+exit 1`;
+
+function buildBorrowedServerScript(pairing: boolean): string {
+  const resolver = pairing ? `set -- ${shellSingleQuote(BORROWED_PAIRING_CLI)}\n` : "";
+  return `set -eu
+${resolver}if ! command -v node >/dev/null 2>&1; then
+  exec python3 - "$@" <<'PY'
 import json, os, sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -1225,17 +1306,24 @@ try:
     record = json.loads((Path.home() / ".t3/userdata/server-runtime.json").read_bytes())
     pid, port = record["pid"], record["port"]
     origin = urlsplit(record["origin"])
-    if type(pid) is not int or pid <= 0 or type(port) is not int or not 1 <= port <= 65535:
+    if type(pid) is not int or not 1 <= pid <= 2**53-1 or type(port) is not int or not 1 <= port <= 65535:
         raise ValueError()
-    if origin.scheme != "http" or origin.hostname not in ("127.0.0.1", "localhost", "::1") or (origin.port or 80) != port:
+    if origin.scheme != "http" or origin.hostname not in ("127.0.0.1", "localhost", "::1") or (80 if origin.port is None else origin.port) != port:
         raise ValueError()
     os.kill(pid, 0)
-    print(json.dumps({"remotePort":port, "serverKind":"external"}))
-except (KeyError, ValueError, OSError):
+except (KeyError, TypeError, ValueError, OverflowError, OSError, AttributeError):
     sys.exit("No running local T3 server found. Remote management is disabled.")
+${pairing ? `prefix = []
+try:
+    argv = (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\\0")
+    prefix = argv[:argv.index(b"serve", 1)]
+except (ValueError, OSError):
+    pass
+version = record.get("serverVersion")
+os.execv("/bin/sh", ["sh", "-c", sys.argv[1], "sh", str(pid), version if isinstance(version, str) and "\\0" not in version else "", *prefix])` : 'print(json.dumps({"remotePort":port, "serverKind":"external"}))'}
 PY
 fi
-exec node - <<'NODE'
+exec node - "$@" <<'NODE'
 const fs = require("node:fs");
 const path = require("node:path");
 try {
@@ -1246,13 +1334,27 @@ try {
       url.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) ||
       Number(url.port || 80) !== record.port) throw Error();
   process.kill(record.pid, 0);
-  console.log(JSON.stringify({remotePort:record.port, serverKind:"external"}));
+  ${pairing ? `let prefix = [];
+  try {
+    const argv = fs.readFileSync("/proc/" + record.pid + "/cmdline", "utf8").split("\\0");
+    const serve = argv.indexOf("serve", 1);
+    if (serve >= 1) prefix = argv.slice(0, serve);
+  } catch {}
+  const version = typeof record.serverVersion === "string" && !record.serverVersion.includes("\\0") ? record.serverVersion : "";
+  const result = require("node:child_process").spawnSync("/bin/sh",
+    ["-c", process.argv[2], "sh", String(record.pid), version, ...prefix], {stdio:"inherit"});
+  if (result.error) throw result.error;
+  process.exitCode = result.status ?? 1;` : 'console.log(JSON.stringify({remotePort:record.port, serverKind:"external"}));'}
 } catch {
   console.error("Chronos could not find an existing local T3 server. Remote management is disabled.");
   process.exitCode = 1;
 }
 NODE
 `;
+}
+
+export function buildRemoteLaunchScript(input?: RemoteT3RunnerOptions): string {
+  if (input?.existingServerOnly) return buildBorrowedServerScript(false);
   const version = input?.archiveVersion?.trim() ?? "";
   return applyScriptPlaceholders(REMOTE_LAUNCH_SCRIPT, {
     CHRONOS_ARCHIVE: shellSingleQuote(isChronosVersion(version) ? version : ""),
@@ -1279,7 +1381,8 @@ NODE
   });
 }
 
-function buildRemotePairingScript(stateKey: string, input?: RemoteT3RunnerOptions): string {
+export function buildRemotePairingScript(stateKey: string, input?: RemoteT3RunnerOptions): string {
+  if (input?.existingServerOnly) return buildBorrowedServerScript(true);
   return applyScriptPlaceholders(REMOTE_PAIRING_SCRIPT, {
     T3_STATE_KEY: stateKey,
     T3_ENSURE_T3_HOME_SCRIPT: REMOTE_ENSURE_T3_HOME_SCRIPT,
@@ -1398,9 +1501,11 @@ export const issueRemotePairingToken = Effect.fn("ssh/tunnel.issueRemotePairingT
     stateKey,
   });
   const result = yield* runSshCommand(target, {
-    remoteCommandArgs: remoteLoginShellArgs(),
+    remoteCommandArgs: runner?.existingServerOnly ? ["sh", "-s"] : remoteLoginShellArgs(),
     stdin: buildRemotePairingScript(stateKey, runner),
-    ...(isNodeScriptRunner(runner) ? {} : { timeoutMs: REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS }),
+    ...(runner?.existingServerOnly || isNodeScriptRunner(runner)
+      ? {}
+      : { timeoutMs: REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS }),
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
     ...(input?.interactiveAuth === undefined ? {} : { interactiveAuth: input.interactiveAuth }),
@@ -2296,12 +2401,6 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
         ) {
           return yield* new SshLaunchError({
             message: "Управление удалённым CLI отменено.",
-            stdout: "",
-          });
-        }
-        if (runner?.existingServerOnly && requestOptions?.issuePairingToken) {
-          return yield* new SshPairingError({
-            message: "Automatic SSH pairing is disabled when borrowing an existing T3 server.",
             stdout: "",
           });
         }

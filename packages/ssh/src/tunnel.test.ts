@@ -1,5 +1,6 @@
 // @effect-diagnostics nodeBuiltinImport:off - Runs the generated runner in a real shell.
 import * as NodeChildProcess from "node:child_process";
+import { once } from "node:events";
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
@@ -172,6 +173,121 @@ const localRemoteShellLayer = (home: string) =>
       });
     }),
   );
+
+// chronos: isolate PATH as well as HOME so a developer's installed CLI cannot satisfy a fallback.
+describe.runIf(HostProcess.Platform.defaultValue() !== "win32")("borrowed SSH pairing", () => {
+  for (const runtime of ["node", "python3"]) {
+    it(`runs the live CLI with ${runtime} and leaves its home untouched`, async () => {
+      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "chronos pairing "));
+      const t3Home = NodePath.join(home, ".t3");
+      const userdata = NodePath.join(t3Home, "userdata");
+      const record = NodePath.join(userdata, "server-runtime.json");
+      const bin = NodePath.join(home, "bin");
+      const script = NodePath.join(home, "server cli.cjs");
+      const metadata = (pid: number, version = "1.2.3") =>
+        JSON.stringify({ pid, port: 43210, origin: "http://localhost:43210", serverVersion: version });
+      const pair = () =>
+        NodeChildProcess.spawnSync("/bin/sh", ["-s"], {
+          encoding: "utf8",
+          env: { ...process.env, HOME: home, PATH: bin },
+          input: SshTunnel.buildRemotePairingScript("fixture", { existingServerOnly: true }),
+        });
+      try {
+        NodeFS.mkdirSync(userdata, { recursive: true });
+        NodeFS.mkdirSync(bin);
+        for (const name of [runtime, "readlink", "ps", "sort", "head", "cat"]) {
+          const executable = NodeChildProcess.execFileSync(
+            "/bin/sh",
+            ["-c", 'command -v "$1"', "sh", name],
+            { encoding: "utf8" },
+          ).trim();
+          NodeFS.symlinkSync(executable, NodePath.join(bin, name));
+        }
+        NodeFS.writeFileSync(
+          script,
+          `#!${process.execPath}
+const args = process.argv.slice(2);
+if (args[0] === "serve") process.stdin.resume();
+else if (args[0] === "--version") console.log("t3 v2.0.0");
+else if (JSON.stringify(args) === JSON.stringify(["auth", "pairing", "create", "--base-dir", process.env.HOME + "/.t3", "--json"])) {
+  console.log(JSON.stringify({credential: process.argv[1]}));
+} else process.exit(23);
+`,
+          { mode: 0o755 },
+        );
+        const missing = pair();
+        assert.equal(missing.status, 1);
+        assert.match(missing.stderr, /server/i);
+        const server = NodeChildProcess.spawn(process.execPath, [script, "serve"], {
+          argv0: HostProcess.Platform.defaultValue() === "linux" ? "node" : process.execPath,
+        });
+        const exited = once(server, "exit");
+        try {
+          await once(server, "spawn");
+          if (server.pid === undefined) throw new Error("Missing fixture server PID");
+          const live = metadata(server.pid);
+          NodeFS.writeFileSync(record, live);
+          const result = pair();
+          assert.equal(result.status, 0, result.stderr);
+          assert.deepEqual(JSON.parse(result.stdout), { credential: script });
+          assert.equal(NodeFS.readFileSync(record, "utf8"), live);
+          assert.deepEqual(NodeFS.readdirSync(t3Home), ["userdata"]);
+        } finally {
+          server.stdin.end();
+          await exited;
+        }
+        const dead = pair();
+        assert.equal(dead.status, 1);
+        assert.match(dead.stderr, /server/i);
+        assert.deepEqual(NodeFS.readdirSync(t3Home), ["userdata"]);
+
+        NodeFS.writeFileSync(record, metadata(process.pid));
+        const unresolved = pair();
+        assert.equal(unresolved.status, 1);
+        assert.match(unresolved.stderr, /CLI/i);
+        assert.deepEqual(NodeFS.readdirSync(t3Home), ["userdata"]);
+        const versions = NodePath.join(t3Home, "runtime", "versions");
+        const install = (version: string, marker = version) => {
+          const dir = NodePath.join(versions, version);
+          NodeFS.mkdirSync(dir, { recursive: true });
+          NodeFS.writeFileSync(NodePath.join(dir, ".install-complete"), marker + "\n");
+          const cli = NodePath.join(dir, "t3");
+          NodeFS.copyFileSync(script, cli);
+          return cli;
+        };
+        const earlier = install("1.2.3.chronos.2");
+        const latest = install("1.2.3.chronos.10");
+        install("1.2.3.chronos.11", "1.2.3");
+        const expectCli = (cli: string) => {
+          const result = pair();
+          assert.equal(result.status, 0, result.stderr);
+          assert.deepEqual(JSON.parse(result.stdout), { credential: cli });
+        };
+        expectCli(latest);
+        const upstream = install("1.2.3");
+        const launch = NodePath.join(t3Home, "ssh-launch");
+        NodeFS.mkdirSync(launch);
+        const owner = NodePath.join(launch, ".chronos-runtime");
+        NodeFS.writeFileSync(owner, "0 1.2.3.chronos.2\n");
+        expectCli(upstream);
+        const owned = `${process.pid} 1.2.3.chronos.2\n`;
+        NodeFS.writeFileSync(owner, owned);
+        expectCli(earlier);
+        assert.equal(NodeFS.readFileSync(owner, "utf8"), owned);
+        assert.deepEqual(NodeFS.readdirSync(launch), [".chronos-runtime"]);
+        assert.equal(NodeFS.readFileSync(record, "utf8"), metadata(process.pid));
+        const pathCli = NodePath.join(bin, "t3");
+        NodeFS.copyFileSync(script, pathCli);
+        NodeFS.writeFileSync(record, metadata(process.pid, "2.0.1"));
+        assert.equal(pair().status, 1);
+        NodeFS.writeFileSync(record, metadata(process.pid, "2.0.0"));
+        expectCli(pathCli);
+      } finally {
+        NodeFS.rmSync(home, { recursive: true, force: true });
+      }
+    });
+  }
+});
 
 describe("ssh tunnel scripts", () => {
   it.skipIf(HostProcess.Platform.defaultValue() === "win32")(
@@ -691,6 +807,59 @@ describe("ssh tunnel scripts", () => {
       const result = yield* SshTunnel.issueRemotePairingToken(target, undefined, ARCHIVE);
       assert.equal(result.credential, "LCL4R2TPHDKQ");
     }).pipe(Effect.provide(layerProcess));
+  });
+
+  it.effect("borrowed SSH pairing opens the forward and disconnects without managing the server", () => {
+    const scripts: string[] = [];
+    let closed = false;
+    const spawner = ChildProcessSpawner.make((command) =>
+      Effect.gen(function* () {
+        const args = commandArgs(command);
+        if (args.includes("-G")) return makeSuccessfulProcess("hostname example.test\nport 22\n");
+        if (args.includes("-N")) {
+          return makeRunningProcess(() => {
+            closed = true;
+          });
+        }
+        assert.deepEqual(args.slice(-2), ["sh", "-s"]);
+        const stdin = command._tag === "StandardCommand" && command.options.stdin;
+        if (typeof stdin !== "object" || !("stream" in stdin) || !Stream.isStream(stdin.stream)) {
+          throw new Error("Expected a remote script on stdin");
+        }
+        scripts.push(yield* stdin.stream.pipe(Stream.decodeText(), Stream.mkString));
+        return makeSuccessfulProcess(
+          scripts.length === 1
+            ? '{"remotePort":3773,"serverKind":"external"}'
+            : '{"credential":"one-time"}',
+        );
+      }),
+    );
+    const runner = { existingServerOnly: true };
+    const layer = Layer.mergeAll(
+      NodeServices.layer,
+      NodeCrypto.layer,
+      Layer.succeed(ChildProcessSpawner.ChildProcessSpawner, spawner),
+      Layer.succeed(HttpClient.HttpClient, testHttpClient),
+      Layer.succeed(NetService.NetService, testNetService),
+      SshAuth.SshPasswordPrompt.disabledLayer,
+      SshTunnel.SshEnvironmentManager.layer({
+        resolveCliRunner: Effect.succeed(runner),
+        confirmManagedLaunch: () => Effect.die("Unexpected managed launch confirmation"),
+      }),
+    );
+    return Effect.gen(function* () {
+      const manager = yield* SshTunnel.SshEnvironmentManager;
+      const target = { alias: "example", hostname: "example.test", username: null, port: null };
+      const result = yield* manager.ensureEnvironment(target, { issuePairingToken: true });
+      assert.equal(result.pairingToken, "one-time");
+      yield* manager.disconnectEnvironment(target);
+      assert.isTrue(closed);
+      assert.deepEqual(scripts, [
+        SshTunnel.buildRemoteLaunchScript(runner),
+        SshTunnel.buildRemotePairingScript("fixture", runner),
+      ]);
+      assert.notMatch(scripts.join("\n"), /curl|wget|nohup|run-t3\.sh/);
+    }).pipe(Effect.provide(layer), Effect.scoped);
   });
 
   it.effect("a declined desktop confirmation never starts or stops a remote CLI", () => {
