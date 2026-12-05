@@ -63,6 +63,30 @@ export async function check({ client, opts, viewport }) {
   const { evaluate, until, route, click, language, key } = settingsDriver(client);
   async function verifyUpdateTooltip(locale) {
     if (process.env.T3CODE_DISABLE_AUTO_UPDATE !== "1") return null;
+    // The pinned smoke CLI can have an update. Its provider action occupies the same
+    // sidebar button as the idle desktop tooltip. Isolate that state on the disposable install.
+    if (!opts.launch || opts.profile !== "clean" || !opts.requireProvider) return readUpdateTooltip(locale);
+    const codex = '[data-slot=settings-row] [role=switch][aria-label*="Codex" i]';
+    const checked = () => evaluate(`document.querySelector(${JSON.stringify(codex)})?.getAttribute("aria-checked")`);
+    await route("/settings/providers");
+    await until("Codex enablement switch", async () => ["true", "false"].includes(await checked()));
+    const enabled = await checked() === "true";
+    try {
+      if (enabled) await click(codex);
+      await route("/");
+      return await readUpdateTooltip(locale);
+    } finally {
+      if (enabled) {
+        // The workspace can return home when its last provider is disabled.
+        // Read the saved off state after reopening Settings, then restore it.
+        await route("/settings/providers");
+        await click(codex + '[aria-checked=false]');
+        await until("Codex restored in the smoke profile", async () => await checked() === "true");
+      }
+      await route("/");
+    }
+  }
+  async function readUpdateTooltip(locale) {
     const [title, detail] = locale === "ru"
       ? ["Обновления недоступны", "Автообновление отключено параметром T3CODE_DISABLE_AUTO_UPDATE."]
       : ["Updates unavailable", "Automatic updates are disabled by T3CODE_DISABLE_AUTO_UPDATE."];
@@ -139,7 +163,10 @@ export async function check({ client, opts, viewport }) {
           await language("ru");
         }
       } else {
-        await key("Escape", 27);
+        // Escape also closes Settings. Selecting the current option closes just the picker.
+        await click('[role=option][data-ui-language=en]');
+        await until("closed language picker", () => evaluate(
+          "document.querySelector('[data-ui-language-picker]')?.getAttribute('aria-expanded') === 'false'"));
       }
     } finally {
       await client.send("Emulation.setDeviceMetricsOverride", { ...viewport, mobile: false });
