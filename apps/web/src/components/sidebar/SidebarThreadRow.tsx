@@ -2120,6 +2120,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     );
   }
 
+  // chronos: build the row nodes while rendering, before the deferred card places them.
+  const leadingTopItems = renderLine("top", topTokens.slice(0, leadingTopTokens));
+  const trailingTopItems = renderLine("top", topTokens.slice(leadingTopTokens));
   return (
     <li
       data-thread-item={threadKey}
@@ -2183,12 +2186,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               )}
             >
               {draftIndicator}
-              {renderLine("top", topTokens.slice(0, leadingTopTokens))}
+              {leadingTopItems}
               {/* Left of the status slot, the pin would slide when hover swaps the
                   label for the wider row controls. */}
               {pinIndicator}
               {hostPressureIcon}
-              {renderLine("top", topTokens.slice(leadingTopTokens))}
+              {trailingTopItems}
             </div>
             {sortable?.isDragging ? (
               dragDestination

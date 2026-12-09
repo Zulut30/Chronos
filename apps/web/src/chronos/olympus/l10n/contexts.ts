@@ -3,7 +3,7 @@ type Node = { type: string; start: number; end: number; [field: string]: unknown
 export type Parse = (code: string) => unknown;
 export type Site = {
   start: number; end: number; quote: string; parts: string[]; slots: string[];
-  property: string; catalogArgument: boolean; context: (includeNeighbors?: boolean) => string[];
+  property: string; catalogArgument: boolean; compiledCatalogId: () => string | undefined; context: (includeNeighbors?: boolean) => string[];
 };
 
 function isNode(value: unknown): value is Node {
@@ -15,6 +15,33 @@ function name(node: unknown): string {
 }
 
 type Frame = { node: Node; field: string; index: number };
+function hashProperty(node: unknown): string | undefined {
+  if (!isNode(node) || node.type !== "ObjectExpression" || !Array.isArray(node.properties)) return;
+  const property = node.properties.find((p: unknown) =>
+    isNode(p) && p.type === "Property" && !p.computed && name(p.key) === "$_hash",
+  );
+  if (!isNode(property) || !isNode(property.value)) return;
+  const value = property.value;
+  if (value.type === "Literal" && typeof value.value === "string") return value.value;
+  if (value.type === "TemplateLiteral" && Array.isArray(value.quasis) && value.quasis.length === 1) {
+    return (value.quasis[0].value as { cooked: string }).cooked;
+  }
+}
+
+function compiledCatalogId(parents: Frame[]) {
+  for (let i = parents.length - 1; i >= 0; i--) {
+    const { node, field } = parents[i]!;
+    if (node.type === "Property" && field === "value" && name(node.key) === "$_tree") {
+      return hashProperty(parents[i - 1]?.node);
+    }
+    if (node.type === "TaggedTemplateExpression" && field === "quasi" && isNode(node.tag) &&
+        node.tag.type === "CallExpression" && Array.isArray(node.tag.arguments)) {
+      const hash = hashProperty(node.tag.arguments[0]);
+      if (hash) return hash;
+    }
+  }
+}
+
 function role({ node, field, index }: Frame): string {
   if (node.type === "Property") return field === "value" && !node.computed ? "." + name(node.key) : "computed/key";
   if (node.type === "ObjectExpression" && Array.isArray(node.properties)) {
@@ -125,6 +152,7 @@ export function visitStrings(code: string, parse: Parse, visit: (site: Site) => 
               !["Literal", "TemplateLiteral"].includes(jsx.node.arguments[0].type));
           const opaque = visit({
             start: node.start, end: node.end, quote: code.charAt(node.start), parts, slots, property, catalogArgument,
+            compiledCatalogId: () => compiledCatalogId(parents),
             context: (includeNeighbors = true) => {
               const chain = parents.slice(-6).reverse().map(role);
               while (chain.length < 6) chain.push("");

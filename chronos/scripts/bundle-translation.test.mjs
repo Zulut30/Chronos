@@ -25,4 +25,8 @@ test("recognizes one palette project field across chunk layouts", (t) => {
   assert.equal(verify(occurrence("projectGrouping"), occurrence("threadSearch")).status, 1);
   assert.equal(verify(occurrence("threadSearch", 'label:`Project`,text:other')).status, 1);
   assert.equal(verify(occurrence("settings")).status, 1);
+  const projectCandidate = occurrence("issuePresentation", projectField + "},");
+  const foldedMatch = occurrence("issuePresentation", projectField + ",ranges:f}");
+  assert.equal(verify(projectCandidate, foldedMatch).status, 0);
+  assert.equal(verify(projectCandidate, projectCandidate).status, 1);
 });

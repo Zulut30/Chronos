@@ -26,10 +26,8 @@ const Config = Schema.Struct({
     Schema.Struct({
       organizationUuid: Schema.optional(Schema.String),
       accountUuid: Schema.optional(Schema.Unknown),
-      emailAddress: Schema.optional(Schema.String),
     }),
   ),
-  cachedUsageUtilization: Schema.optional(Schema.Unknown),
 });
 const Grant = Schema.Struct({
   id: Schema.String.check(Schema.isPattern(GRANT_ID)),
@@ -96,7 +94,7 @@ export const isSettledClaudeResetCreditFailure = (error: unknown) =>
   error.reason !== "requestFailed" &&
   error.reason !== "unconfirmed";
 
-export const isFutureClaudeTimestamp = (value: string, nowMs: number) => {
+const isFutureTimestamp = (value: string, nowMs: number) => {
   if (!COMPLETE_TIMESTAMP.test(value)) return false;
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   return (
@@ -141,7 +139,7 @@ export function claudeResetCreditsToContract(
       (grant) =>
         !grant.paused &&
         grant.usable_now &&
-        (grant.ends_at == null || isFutureClaudeTimestamp(grant.ends_at, nowMs)),
+        (grant.ends_at == null || isFutureTimestamp(grant.ends_at, nowMs)),
     );
   const next = live.find((grant) => grant.id === parsed.value.next_grant_id);
   const expiresAt = (grant: typeof Grant.Type | undefined) => {
@@ -209,7 +207,7 @@ const withClaudeHeaders = (token: string, version: string) =>
     "user-agent": `claude-cli/${version} (external, cli)`,
   });
 
-export const readClaudeResetCreditBlock = Effect.fn("readClaudeResetCreditBlock")(
+export const readClaudeResetCredits = Effect.fn("readClaudeResetCredits")(
   function* (configDir: string, version: string) {
     const token = yield* readAccessToken(configDir);
     if (!token) return undefined;
@@ -222,25 +220,20 @@ export const readClaudeResetCreditBlock = Effect.fn("readClaudeResetCreditBlock"
     const body = yield* HttpClientResponse.schemaBodyJson(UsageResponse)(
       yield* HttpClientResponse.filterStatusOk(response),
     );
-    return body.cedar_ember;
+    return claudeResetCreditsToContract(
+      body.cedar_ember,
+      DateTime.toEpochMillis(yield* DateTime.now),
+    );
   },
   Effect.timeout("10 seconds"),
   Effect.orElseSucceed(() => undefined),
 );
 
-export const readClaudeResetCredits = Effect.fn("readClaudeResetCredits")(function* (
-  configDir: string,
-  version: string,
-) {
-  const block = yield* readClaudeResetCreditBlock(configDir, version);
-  return claudeResetCreditsToContract(block, DateTime.toEpochMillis(yield* DateTime.now));
-});
-
-export const readClaudeProfile = (accountConfigPath: string) =>
-  readJson(Config, accountConfigPath).pipe(Effect.orElseSucceed(() => undefined));
-
 export const readClaudeOauthAccount = (accountConfigPath: string) =>
-  readClaudeProfile(accountConfigPath).pipe(Effect.map((config) => config?.oauthAccount));
+  readJson(Config, accountConfigPath).pipe(
+    Effect.map((config) => config.oauthAccount),
+    Effect.orElseSucceed(() => undefined),
+  );
 
 export const readClaudeOrganizationId = (accountConfigPath: string) =>
   readClaudeOauthAccount(accountConfigPath).pipe(

@@ -175,6 +175,13 @@ function verifyLiteralContexts() {
   assert.equal(result.code, expected);
   assert.deepEqual(result.unresolved, []);
   assert.deepEqual(remaining(result.code, "repartitioned.js", tables, parse), []);
+  const compiled = { ...tables, catalogMessages: readJSON(join(root, "apps/web/src/i18n/translations/en.json")) };
+  const fallback = 't({$_hash:"b7dfcbdfda54b4e4",$_tree:"Click to reveal email"});';
+  const plural = 't({$_hash:"63288c286cbe98fd"})`${p({count:n},{"=1":"Waiting on a subagent"})}`;';
+  const generated = translateChunk(fallback + plural, "gt2.js", compiled, newCounts(), parse);
+  assert.equal(generated.code, fallback + plural);
+  assert.deepEqual(generated.unresolved, []);
+  assert.equal(remaining(fallback.replace("b7dfcbdfda54b4e4", "missing"), "gt2.js", compiled, parse).length, 1);
 }
 
 // Drive the registered build hooks with renamed output files. No Vite build or browser required.

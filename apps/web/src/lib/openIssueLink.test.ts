@@ -1,7 +1,8 @@
 import { EnvironmentId, ProjectId, SourceControlProviderKind, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-const state = vi.hoisted(() => ({ openIssue: vi.fn() }));
+const state = vi.hoisted(() => ({ openIssue: vi.fn(), readCard: vi.fn() }));
+vi.mock("../state/use-atom-query-runner", () => ({ useAtomQueryRunner: () => state.readCard }));
 const environmentId = EnvironmentId.make("env");
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
@@ -56,6 +57,7 @@ describe("useOpenIssueLink", () => {
     const event = click();
     expect(useOpenIssueLink(threadRef)(event, url)).toBe(true);
     expect(event.preventDefault).toHaveBeenCalled();
+    expect(state.readCard).not.toHaveBeenCalled();
     expect(state.openIssue).toHaveBeenCalledWith(
       threadRef,
       expect.objectContaining({ tracker: "github", scope: "owner/repo", key: "1" }),

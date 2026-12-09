@@ -72,7 +72,7 @@ describe("claudeResetCreditsToContract", () => {
   });
 });
 
-effectIt.layer(NodeServices.layer)("readClaudeResetCreditBlock", (it) => {
+effectIt.layer(NodeServices.layer)("readClaudeResetCredits", (it) => {
   it.effect(
     "selects Claude's config in the default or overridden home, including legacy profiles",
     () =>
@@ -111,11 +111,11 @@ effectIt.layer(NodeServices.layer)("readClaudeResetCreditBlock", (it) => {
           ),
         );
       });
-      const block = yield* ClaudeResetCredits.readClaudeResetCreditBlock(configDir, "2.1.0").pipe(
+      const credits = yield* ClaudeResetCredits.readClaudeResetCredits(configDir, "2.1.0").pipe(
         Effect.provideService(HostProcess.Platform, "linux"),
         Effect.provideService(HttpClient.HttpClient, client),
       );
-      expect(block).toMatchObject({ eligible: true, next_grant_id: "grant_a" });
+      expect(credits).toMatchObject({ availableCount: 1, nextCreditId: "grant_a" });
     }),
   );
 
@@ -123,11 +123,11 @@ effectIt.layer(NodeServices.layer)("readClaudeResetCreditBlock", (it) => {
     Effect.gen(function* () {
       const { configDir } = yield* writeLogin;
       const refuseRequests = HttpClient.make(() => Effect.die("must not send a request"));
-      const darwin = yield* ClaudeResetCredits.readClaudeResetCreditBlock(configDir, "2.1.0").pipe(
+      const darwin = yield* ClaudeResetCredits.readClaudeResetCredits(configDir, "2.1.0").pipe(
         Effect.provideService(HostProcess.Platform, "darwin"),
         Effect.provideService(HttpClient.HttpClient, refuseRequests),
       );
-      const limited = yield* ClaudeResetCredits.readClaudeResetCreditBlock(configDir, "2.1.0").pipe(
+      const limited = yield* ClaudeResetCredits.readClaudeResetCredits(configDir, "2.1.0").pipe(
         Effect.provideService(HostProcess.Platform, "linux"),
         Effect.provideService(HttpClient.HttpClient, respond(429, {})),
       );

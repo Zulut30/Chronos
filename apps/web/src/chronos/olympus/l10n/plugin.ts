@@ -48,6 +48,7 @@ export function olympusL10n(): Plugin {
       const englishCatalog = resolve(root, "src/i18n/translations/en.json");
       this.addWatchFile(englishCatalog);
       const messages: Record<string, unknown> = JSON.parse(readFileSync(englishCatalog, "utf8"));
+      tables.catalogMessages = messages;
       tables.catalogSources = new Set(Object.values(messages).filter((s): s is string => typeof s === "string"));
       runtime = readFileSync(runtimePath, "utf8");
       // generateBundle sees the final minifier spelling. Salt hashes earlier so dictionaries,

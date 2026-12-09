@@ -28,7 +28,7 @@ export type Rule = [string | true | null, ...[number, string][]];
 export type Rules = Record<Table, Record<string, Rule[]>>;
 type Recipe = { key: string; output: string[]; order: number[]; same: [number, number][] };
 type Group = { key: string; recipes: Recipe[] };
-type Dictionary = { index: Record<Table, Map<string, Group>>; rules: Rules; outputs: Set<string>; catalogSources?: ReadonlySet<string> };
+type Dictionary = { index: Record<Table, Map<string, Group>>; rules: Rules; outputs: Set<string>; catalogSources?: ReadonlySet<string>; catalogMessages?: Readonly<Record<string, unknown>> };
 
 function parts(key: string) { return key.split(/\$\{[^`{}]*\}/u); }
 export function templateShape(key: string) { return JSON.stringify(parts(key)); }
@@ -95,12 +95,20 @@ function render(recipe: Recipe, site: Site): string | undefined {
 
 export type Finding = { file: string; offset: number; table: Table; key: string; context: string; reason: string };
 
+function hasCatalogText(tree: unknown, text: string): boolean {
+  if (tree === text) return true;
+  return !!tree && typeof tree === "object" && Object.values(tree).some((child) => hasCatalogText(child, text));
+}
+
 export function inspectChunk(code: string, file: string, dict: Dictionary, parse: Parse) {
   const edits: (Edit & { table: Table; key: string })[] = [], unresolved: Finding[] = [];
   visitStrings(code, parse, (site) => {
     if (site.catalogArgument && !site.slots.length && dict.catalogSources?.has(site.parts[0]!)) return;
     const hit = candidate(site, dict);
     if (!hit) return dict.outputs.has(JSON.stringify(site.parts));
+    // Compiled GT trees retain English for fallback and hash their message independently of Olympus.
+    const hash = !site.slots.length && dict.catalogMessages && site.compiledCatalogId();
+    if (hash && hasCatalogText(dict.catalogMessages?.[hash], site.parts[0]!)) return;
     const { group, table } = hit;
     const scope = dict.rules[table];
     const rules = Object.hasOwn(scope, group.key) ? scope[group.key] : undefined;

@@ -2975,7 +2975,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
   );
 
   it.effect(
-    "answers a repeated native shell permission in full access and records a quiet notice",
+    "preserves explicit native permission requests in full access with project MCP rules",
     () =>
       Effect.gen(function* () {
         const tool = {
@@ -3002,27 +3002,13 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
           reply("permission.reply", null),
           event("session.execution.succeeded", { sessionID: SESSION }),
         ]);
-        const events = yield* runtime.events.pipe(
-          Stream.takeUntil((event) => event.type === "turn.terminal"),
-          Stream.runCollect,
-          Effect.forkScoped,
-        );
+        const requested = yield* requestOf(runtime).pipe(Effect.forkScoped);
+        const terminal = yield* terminalOf(runtime).pipe(Effect.forkScoped);
         yield* runtime.startTurn(turnInput(thread));
-        const collected = yield* Fiber.join(events);
-        assert.isFalse(
-          collected.some(
-            (event) =>
-              event.type === "runtime_request.updated" && event.runtimeRequest.status === "pending",
-          ),
-        );
-        assert.isTrue(
-          collected.some(
-            (event) =>
-              event.type === "turn_item.updated" &&
-              event.turnItem.type === "system_notice" &&
-              event.turnItem.level === "info",
-          ),
-        );
+        const request = yield* Fiber.join(requested);
+        assert.equal(request?.status, "pending");
+        yield* runtime.respondToRuntimeRequest({ requestId: request!.id, decision: "accept" });
+        assert.equal((yield* Fiber.join(terminal))?.status, "completed");
       }),
   );
 
