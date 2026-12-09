@@ -1,4 +1,4 @@
-import { findLocalSmokeSocket } from "./local-rpc.mjs";
+import { withLocalSmokeRpc } from "./local-rpc.mjs";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -45,8 +45,7 @@ async function captureSettings(client, out, ready, {executable, updatesOnly = fa
     await client.probe("dismissOnboarding", { readyProvider: true });
     await client.pumpFrames(1, 200);
   }
-  if (sample) await findLocalSmokeSocket(client);
-  const quotaCases = sample ? await seedQuotaNotices(evaluate) : [];
+  const quotaCases = sample ? await withLocalSmokeRpc(executable, "settings-profile", seedQuotaNotices) : [];
   // Resolve CSS colors in Chromium, including oklch and alpha. Store no input values.
   function inspect(root) {
     const canvas = document.createElement("canvas");

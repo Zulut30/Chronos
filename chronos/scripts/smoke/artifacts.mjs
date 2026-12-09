@@ -1,4 +1,4 @@
-import { findLocalSmokeSocket, smokeRpc } from "./features/local-rpc.mjs";
+import { withLocalSmokeRpc } from "./features/local-rpc.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
@@ -24,7 +24,6 @@ export async function verifyArtifacts(client, opts, desktopPid) {
     return r.result.value;
   }
   try {
-    await findLocalSmokeSocket(client);
     const input={source:path.join(process.env.RUNNER_TEMP,"artifact-smoke.html"),title:"Проверка артефакта",label:"Проверка",icon:"🗂",description:"Тест приложения",capabilities:["theme","db"],
       files:{"index.html":`<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка артефакта</title><body>Готово<script>
       document.body.style.background="rgb(55,101,160)";
@@ -113,19 +112,21 @@ export async function verifyArtifacts(client, opts, desktopPid) {
       assert.equal(hasInstallButton, false, "Windows-only shortcut installer should be hidden on macOS/Linux");
       await evaluate(`document.querySelector('[aria-label="Действия"]').click()`);
     }
-    // Use the app's own authenticated session to create an empty local thread; no model turn is run.
-    await evaluate(`(async()=>{
-      document.querySelector('dialog.art-dialog [aria-label="Закрыть"]').click();
-      const call = (${smokeRpc});
-      const {environment}=await call("server.getConfig",{});
-      const {projectId}=await call("projects.ensureScratch",{});
-      const threadId=crypto.randomUUID();
-      await call("orchestration.dispatchCommand",{type:"thread.create",createdBy:"user",creationSource:"web",
-        commandId:crypto.randomUUID(),projectId,threadId,title:"Проверка панели",runtimeMode:"approval-required",interactionMode:"default",
-        modelSelection:{instanceId:"codex",model:"smoke"},branch:null,worktreePath:null});
-      await window.__TSR_ROUTER__.navigate({to:"/"+environment.environmentId+"/"+threadId});
-      return true;
-    })()`);
+    await evaluate(`document.querySelector('dialog.art-dialog [aria-label="Закрыть"]').click()`);
+    const threadRoute = await withLocalSmokeRpc(opts.launch, "chronos-home", async call => {
+      const { environment } = await call("server.getConfig", {});
+      const { projectId } = await call("projects.ensureScratch", {});
+      const threadId = crypto.randomUUID();
+      await call("orchestration.dispatchCommand", {
+        type:"thread.create", createdBy:"user", creationSource:"web", commandId:crypto.randomUUID(),
+        projectId, threadId, title:"Проверка панели", runtimeMode:"approval-required", interactionMode:"default",
+        modelSelection:{instanceId:"codex",model:"smoke"}, branch:null, worktreePath:null,
+      });
+      return "/" + environment.environmentId + "/" + threadId;
+    });
+    const moved = await client.probe("performAction", { type:"navigate", to:threadRoute });
+    assert.ok(moved.ok, moved.detail);
+    await waitFor("fixture thread", () => evaluate("window.__TSR_ROUTER__?.state.location.pathname === " + JSON.stringify(threadRoute)));
     await showArtifact(id);
     await waitFor("artifact guest visible inside thread right panel",()=>evaluate(`(() => {
       const guest=document.querySelector('[data-artifact-tab] webview[src="chronos-artifact://${id}/index.html"]');

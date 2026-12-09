@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { verifyThemeLibrary } from "./theme-library.mjs";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -66,13 +68,24 @@ export async function check({ client, opts, viewport }) {
     // The pinned smoke CLI can have an update. Its provider action occupies the same
     // sidebar button as the idle desktop tooltip. Isolate that state on the disposable install.
     if (!opts.launch || opts.profile !== "clean" || !opts.requireProvider) return readUpdateTooltip(locale);
-    const codex = '[data-slot=settings-row] [role=switch][aria-label*="Codex" i]';
+    const tooltip = '[data-app-sidebar] button[aria-label*="T3CODE_DISABLE_AUTO_UPDATE"]';
+    if (await evaluate("!!document.querySelector(" + JSON.stringify(tooltip) + ")?.checkVisibility()")) {
+      return readUpdateTooltip(locale);
+    }
+    const codex = '[data-slot=settings-row]:has(button[aria-pressed][aria-label*="Codex" i]) [role=switch]';
+    const savedEnabled = () => {
+      const file = join(process.env.CHRONOS_HOME, "userdata", "settings.json");
+      return JSON.parse(readFileSync(file, "utf8")).providerInstances?.codex?.enabled !== false;
+    };
     const checked = () => evaluate(`document.querySelector(${JSON.stringify(codex)})?.getAttribute("aria-checked")`);
     await route("/settings/providers");
     await until("Codex enablement switch", async () => ["true", "false"].includes(await checked()));
     const enabled = await checked() === "true";
     try {
-      if (enabled) await click(codex);
+      if (enabled) {
+        await evaluate("document.querySelector(" + JSON.stringify(codex) + ").click()");
+        await until("saved Codex off state", () => !savedEnabled());
+      }
       await route("/");
       return await readUpdateTooltip(locale);
     } finally {
@@ -80,8 +93,11 @@ export async function check({ client, opts, viewport }) {
         // The workspace can return home when its last provider is disabled.
         // Read the saved off state after reopening Settings, then restore it.
         await route("/settings/providers");
-        await click(codex + '[aria-checked=false]');
-        await until("Codex restored in the smoke profile", async () => await checked() === "true");
+        if (!savedEnabled()) {
+          await until("saved Codex off state in Settings", async () => await checked() === "false");
+          await evaluate("document.querySelector(" + JSON.stringify(codex) + ").click()");
+        }
+        await until("Codex restored in the smoke profile", async () => savedEnabled() && await checked() === "true");
       }
       await route("/");
     }

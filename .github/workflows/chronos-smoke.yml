@@ -55,7 +55,9 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          sparse-checkout: chronos/scripts/smoke
+          sparse-checkout: |
+            chronos/scripts/smoke
+            chronos/scripts/bench
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -91,7 +93,9 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          sparse-checkout: chronos/scripts/smoke
+          sparse-checkout: |
+            chronos/scripts/smoke
+            chronos/scripts/bench
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -210,6 +214,7 @@ jobs:
         with:
           sparse-checkout: |
             chronos/scripts/smoke
+            chronos/scripts/bench
             apps/web/src/chronos/olympus
             apps/web/src/i18n/translations
 
@@ -409,6 +414,7 @@ jobs:
         with:
           sparse-checkout: |
             chronos/scripts/smoke
+            chronos/scripts/bench
             chronos/scripts/macos-after-pack.cjs
           sparse-checkout-cone-mode: false
 
