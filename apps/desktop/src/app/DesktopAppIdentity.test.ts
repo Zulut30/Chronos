@@ -193,7 +193,10 @@ describe("DesktopAppIdentity", () => {
     ),
   );
 
-  it.effect.each([{ stage: "Beta", environment: {} }])(
+  it.effect.each([
+    { stage: "Beta", environment: {} },
+    { stage: "Nightly", environment: { appVersion: "0.1.16-nightly.20261209.5980.chronos.1" } },
+  ])(
     "uses a valid native User-Agent product name for $stage",
     ({ stage, environment }) => {
       const calls: ElectronAppCalls = {
@@ -209,9 +212,9 @@ describe("DesktopAppIdentity", () => {
 
           const runtimeName = calls.setName[0];
           assert.isDefined(runtimeName);
-          assert.equal(runtimeName, `T3 Code ${stage}`);
+          assert.equal(runtimeName, `Chronos ${stage}`);
           assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
-          assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Code (${stage})`);
+          assert.equal(calls.setAboutPanelOptions[0]?.applicationName, "Chronos");
         }),
         { calls, environment },
       );
