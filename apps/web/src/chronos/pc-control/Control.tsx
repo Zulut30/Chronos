@@ -24,7 +24,7 @@ function ApprovalRow({ item, send }: { item: Approval; send: (input: unknown) =>
       )}
       {item.manual && (
         <label className="block">
-          {gt("Value for this field")}
+          {gt`Value for this field`}
           <Input
             type="password"
             autoComplete="off"
@@ -41,10 +41,10 @@ function ApprovalRow({ item, send }: { item: Approval; send: (input: unknown) =>
           disabled={item.manual && !value}
           onClick={() => decide(true)}
         >
-          {gt("Allow")}
+          {gt`Allow`}
         </Button>
         <Button variant="outline" size="sm" onClick={() => decide(false)}>
-          {gt("Deny")}
+          {gt`Deny`}
         </Button>
       </div>
     </div>
@@ -58,13 +58,13 @@ export function PcIndicator() {
   if (!state?.active && !state?.pending.length) return null;
   return (
     <aside
-      aria-label={gt("Computer control")}
+      aria-label={gt`Computer control`}
       className="fixed right-4 bottom-4 z-[100] max-h-[65vh] w-fit max-w-[min(24rem,92vw)] space-y-2 overflow-auto rounded-lg border bg-background p-3 text-sm shadow-lg"
     >
       <div className="flex items-center gap-2">
-        <span role="status">{gt("An agent is controlling the computer")}</span>
+        <span role="status">{gt`An agent is controlling the computer`}</span>
         <Button variant="outline" size="sm" onClick={() => void send({ op: "stop" })}>
-          {gt("Stop")}
+          {gt`Stop`}
         </Button>
       </div>
       {state.pending.length > 0 && (
@@ -74,7 +74,7 @@ export function PcIndicator() {
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          {gt("Approval requests ({count})", { count: state.pending.length })}
+          {gt`Approval requests (${{ count: state.pending.length }})`}
         </Button>
       )}
       {expanded &&

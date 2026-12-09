@@ -85,7 +85,7 @@ export function useUsageLimitRecoveryBannerItem(
   return usageLimitRecoveryBannerItem({ ...props, resetPassed, displayPassed }, resolve);
 }
 
-export function usageLimitRecoveryBannerItem(
+function usageLimitRecoveryBannerItem(
   props: RecoveryProps,
   resolve: MessageResolver = m,
 ): ComposerBannerStackItem {
@@ -108,10 +108,10 @@ export function usageLimitRecoveryBannerItem(
   const resetDescription =
     formattedTime !== null
       ? resumesUpcoming
-        ? resolve(msg("Resumes {time}", { time: formattedTime }))
+        ? resolve(msg`Resumes ${{ time: formattedTime }}`)
         : resetPassed
-          ? resolve(msg("Reset {time}", { time: formattedTime }))
-          : resolve(msg("Resets {time}", { time: formattedTime }))
+          ? resolve(msg`Reset ${{ time: formattedTime }}`)
+          : resolve(msg`Resets ${{ time: formattedTime }}`)
       : errorCode === ANTIGRAVITY_INDIVIDUAL_QUOTA_CODE
         ? resolve(msg("Antigravity did not report a reset time. Retry when your subscription quota renews."))
         : resolve(msg("Reset time unavailable; retry manually"));
@@ -220,14 +220,14 @@ function RecoveryActions({
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
       <InlineButton touchTarget="padded" disabled={pending !== null} aria-busy={pending === "resume"} onClick={() => void toggle("resume")}>
         {pending === "resume"
-          ? gt("Saving...")
+          ? gt`Saving...`
           : scheduled
-            ? gt("Cancel auto-resume")
+            ? gt`Cancel auto-resume`
             : resetPassed
-              ? gt("Resume now")
+              ? gt`Resume now`
               : errorCode === ANTIGRAVITY_INDIVIDUAL_QUOTA_CODE
-                ? gt("Continue after reset")
-                : gt("Resume at reset")}
+                ? gt`Continue after reset`
+                : gt`Resume at reset`}
       </InlineButton>
       <InlineButton
         touchTarget="padded"
@@ -235,7 +235,7 @@ function RecoveryActions({
         aria-busy={pending === "snooze"}
         onClick={() => void toggle("snooze")}
       >
-        {pending === "snooze" ? gt("Saving...") : snoozed ? gt("Wake now") : gt("Snooze until reset")}
+        {pending === "snooze" ? gt`Saving...` : snoozed ? gt`Wake now` : gt`Snooze until reset`}
       </InlineButton>
     </span>
   );

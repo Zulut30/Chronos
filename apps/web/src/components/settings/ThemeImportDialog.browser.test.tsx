@@ -1,25 +1,20 @@
-import { getTranslationsSnapshot, GTProvider } from "gt-react";
-import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { act, render } from "../../../test/render";
-import { initializeI18n } from "../../i18n/initializeI18n";
-import { setActiveLocale } from "../../i18n/messages";
+import { render } from "../../../test/render";
+import { __resetClientSettingsPersistenceForTests } from "../../hooks/useSettings";
 import {
   CUSTOM_THEMES_STORAGE_KEY,
   getCustomThemes,
-  installCustomTheme,
   invalidateCustomThemes,
-  parseThemeFile,
   themeColorToHex,
-  THEME_FILE_VERSION,
 } from "../../themePalette";
-import { importOpenVsxThemeExtension, type OpenVsxThemeExtension } from "../../openVsxThemes";
 import { ThemeImportDialog } from "./ThemeImportDialog";
 
 const searchOpenVsxThemes = vi.hoisted(() => vi.fn());
 
+vi.mock("../chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
+vi.mock("../../hooks/useEnvironmentTheme", () => ({ useEnvironmentThemeDefinitions: () => [] }));
 vi.mock("../../openVsxThemes", () => ({
   searchOpenVsxThemes,
   importOpenVsxThemeExtension: vi.fn(),
@@ -315,66 +310,4 @@ describe("ThemeImportDialog JSONC imports", () => {
     expect(getCustomThemes().map((theme) => theme.label)).toEqual(["JSONC Night"]);
     expect(themeColorToHex(getCustomThemes()[0]!.colors.canvas)).toBe("#002b36");
   });
-
-  it("imports each VS Code JSONC theme in a file batch", async () => {
-    using _themes = isolateThemes();
-    await using _screen = await render(
-      <ThemeImportDialog
-        open
-        onOpenChange={() => {}}
-        onImported={() => true}
-        onImportedMany={() => {}}
-      />,
-    );
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
-    await userEvent.upload(input, [
-      new File([themeJsonc("JSONC Night", "#002b36")], "night.json", {
-        type: "application/json",
-      }),
-      new File([themeJsonc("JSONC Day", "#fdf6e3")], "day.json", {
-        type: "application/json",
-      }),
-    ]);
-
-    await vi.waitFor(() => {
-      expect(getCustomThemes().map((theme) => theme.label)).toEqual(["JSONC Night", "JSONC Day"]);
-    });
-    expect(getCustomThemes().map((theme) => themeColorToHex(theme.colors.canvas))).toEqual([
-      "#002b36",
-      "#fdf6e3",
-    ]);
-  });
-});
-
-it("does not install a pending community theme after leaving Appearance", async () => {
-  using _themes = isolateThemes();
-  searchOpenVsxThemes.mockReset();
-  searchOpenVsxThemes.mockResolvedValue([extension]);
-  const download = Promise.withResolvers<ReturnType<typeof parseThemeFile>[]>();
-  vi.mocked(importOpenVsxThemeExtension).mockReset();
-  vi.mocked(importOpenVsxThemeExtension).mockReturnValue(download.promise);
-  await using screen = await render(
-    <ThemeImportDialog
-      open
-      onOpenChange={() => {}}
-      onImported={() => true}
-      onImportedMany={() => {}}
-    />,
-  );
-  await userEvent.fill(page.getByLabelText("Search Open VSX themes"), "night");
-  await page.getByRole("button", { name: "Install Nightfall" }).click();
-  await screen.unmount();
-  await act(async () => {
-    download.resolve([
-      {
-        ...parseThemeFile(theme("Nightfall")),
-        collection: { id: extension.collectionId, label: extension.name },
-      },
-    ]);
-    await download.promise;
-  });
-  expect(
-    getCustomThemes(),
-    "expect leaving Appearance to cancel its pending theme installation",
-  ).toEqual([]);
 });

@@ -1,7 +1,7 @@
 # Chronos
 
 Chronos — независимый форк [pingdotgg/t3code](https://github.com/pingdotgg/t3code) (MIT) на базе
-**`v0.1.14-nightly.20261127.5319`** (`ee5b8469be04c8ec11c3016e7fdbdd1047082155`), переносящий
+**`v0.1.16-nightly.20261209.5980`** (`c3f945a901735bfe5ac7060e6675bab1b9cc4126`), переносящий
 функциональность, внешний вид внутри окна, серверные правки и русский перевод Olympus один в один
 поверх исходников T3, с установкой рядом с T3 и собственной лентой обновлений.
 
@@ -44,3 +44,11 @@ Chronos — независимый форк [pingdotgg/t3code](https://github.co
 - [Управление ПК](docs/pc-control.md#управление-пк)
 <a id="скиллы"></a>
 - [Скиллы](docs/skills.md#скиллы)
+
+
+## Стыки с T3 nightly 5980
+
+| Участок | Поведение в Chronos |
+| --- | --- |
+| T3 Connect и Clerk | Workflow `chronos-desktop.yml` задаёт публичный ключ Clerk, JWT-шаблон и адрес relay из [.env.example](../.env.example). [Сборщик](../scripts/lib/public-config.ts) передаёт все три значения Vite. При отсутствии всей тройки [веб-клиент](../apps/web/src/cloud/publicConfig.ts) читает единый набор из `desktopBridge.connectConfig`. Частичное переопределение оставляет Connect недоступным. Изолированная репетиция отключает Connect. |
+| Очистка папок тредов «Без проекта» | [Сервер](../apps/server/src/storageCleanup.ts) удаляет каталог удалённого треда без Git-ветки только системной операцией удаления пустой папки. Файлы, включая появившиеся во время проверки, остаются на диске. |

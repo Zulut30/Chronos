@@ -78,8 +78,8 @@ export function useControl() {
   }
   const cause = writeError ?? readError;
   const fallback = writeError
-    ? gt("Could not complete the computer control action.")
-    : gt("Could not load computer control settings.");
+    ? gt`Could not complete the computer control action.`
+    : gt`Could not load computer control settings.`;
   const error = cause && (locale.startsWith("ru") ? desktopError(cause, fallback) : fallback);
   return {
     state,

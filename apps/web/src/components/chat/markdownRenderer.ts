@@ -6,6 +6,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 
 import { registerMemoryTrimmer } from "../../chronos/perf/memoryTrim";
 import { wordsHast, type WordsHastOptions } from "../../markdown/wordsHast";
+import { rehypeSpeechOffsets } from "../../speech/rehypeSpeechOffsets";
 
 export type MarkdownUrlTransform = (url: string, key: string, node: Element) => string;
 
@@ -31,6 +32,7 @@ registerMemoryTrimmer(() => {
   rendered.clear();
   cachedChars = 0;
 });
+const addSpeechOffsets = rehypeSpeechOffsets();
 
 // A short block still holds a whole element tree.
 const ENTRY_OVERHEAD_CHARS = 200;
@@ -83,6 +85,7 @@ export function createMarkdownRenderer({
       return cached;
     }
     const tree = wordsHast(text, markdown);
+    addSpeechOffsets(tree);
     prepare(tree);
     return { tree };
   };

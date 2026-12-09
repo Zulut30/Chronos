@@ -58,10 +58,10 @@ function Permissions({
     <>
       <SettingsRow
         devicePreference
-        title={gt("Allow agents to control this computer")}
+        title={gt`Allow agents to control this computer`}
         control={
           <Switch
-            aria-label={gt("Allow agents to control this computer")}
+            aria-label={gt`Allow agents to control this computer`}
             checked={draft.enabled}
             onCheckedChange={(enabled) => setDraft({ ...draft, enabled })}
           />
@@ -69,10 +69,10 @@ function Permissions({
       />
       <SettingsRow
         devicePreference
-        title={gt("All apps and websites")}
+        title={gt`All apps and websites`}
         control={
           <Switch
-            aria-label={gt("All apps and websites")}
+            aria-label={gt`All apps and websites`}
             checked={draft.all}
             onCheckedChange={(all) => setDraft({ ...draft, all })}
           />
@@ -81,8 +81,8 @@ function Permissions({
       {!draft.all && (
         <SettingsRow
           devicePreference
-          title={<label htmlFor="pc-control-apps">{gt("Allowed apps and websites")}</label>}
-          description={gt("Enter one app name, executable path or website address per line.")}
+          title={<label htmlFor="pc-control-apps">{gt`Allowed apps and websites`}</label>}
+          description={gt`Enter one app name, executable path or website address per line.`}
           control={
             <Textarea
               id="pc-control-apps"
@@ -97,10 +97,8 @@ function Permissions({
       )}
       <SettingsRow
         devicePreference
-        title={gt("Approvals")}
-        description={gt(
-          "Entering passwords or payment details, deleting, and submitting messages or forms require approval. Chronos also asks when the purpose of a button or field is unclear.",
-        )}
+        title={gt`Approvals`}
+        description={gt`Entering passwords or payment details, deleting, and submitting messages or forms require approval. Chronos also asks when the purpose of a button or field is unclear.`}
         control={
           <Select
             value={draft.mode}
@@ -111,7 +109,7 @@ function Permissions({
           >
             <SelectTrigger
               size="sm"
-              aria-label={gt("Approvals")}
+              aria-label={gt`Approvals`}
               className="w-full @min-[32rem]/settings-row:w-56"
             >
               <SelectValue>{m(modes[draft.mode])}</SelectValue>
@@ -128,7 +126,7 @@ function Permissions({
       />
       <SettingsRow
         devicePreference
-        title={gt("Permission changes")}
+        title={gt`Permission changes`}
         control={
           <form
             onSubmit={async (event) => {
@@ -140,7 +138,7 @@ function Permissions({
             }}
           >
             <Button type="submit" variant="outline" size="sm" aria-disabled={!changed || pending}>
-              {gt("Apply")}
+              {gt`Apply`}
             </Button>
           </form>
         }
@@ -156,26 +154,26 @@ export default function PcSettings() {
   const locale = useLocale();
   const isMac = window.desktopBridge?.getClientPlatform?.() === "darwin";
   if (state?.available === false) {
-    const reason = gt("Computer control is unavailable because this build lacks the agent-desktop component.");
+    const reason = gt`Computer control is unavailable because this build lacks the agent-desktop component.`;
     return (
-      <SettingsSection id="pc-control" title={gt("Computer control")}>
+      <SettingsSection id="pc-control" title={gt`Computer control`}>
         <SettingsRow title={<span role="status">{locale.startsWith("ru") ? state.unavailableReason || reason : reason}</span>} />
       </SettingsSection>
     );
   }
   return (
     <>
-      <SettingsSection id="pc-control" title={gt("Computer control")}>
+      <SettingsSection id="pc-control" title={gt`Computer control`}>
         {state && (
           <>
             <Permissions settings={state.settings} send={send} isMac={isMac} />
             <SettingsRow
-              title={gt("Emergency stop")}
+              title={gt`Emergency stop`}
               description={
                 <>
                   {isMac
-                    ? gt("Stop all computer control actions. To control apps on this Mac, allow Chronos in System Settings → Privacy & Security → Accessibility.")
-                    : gt("Stop all computer control actions. On Windows this also closes windows opened on the agent’s private desktop.")}{" "}
+                    ? gt`Stop all computer control actions. To control apps on this Mac, allow Chronos in System Settings → Privacy & Security → Accessibility.`
+                    : gt`Stop all computer control actions. On Windows this also closes windows opened on the agent’s private desktop.`}{" "}
                   <Kbd>{isMac ? "⌘ + Option + Shift + F12" : "Ctrl / ⌘ + Alt + Shift + F12"}</Kbd>
                 </>
               }
@@ -188,7 +186,7 @@ export default function PcSettings() {
                   disabled={!state.settings.enabled}
                   onClick={() => void send({ op: "stop" })}
                 >
-                  {gt("Stop computer control")}
+                  {gt`Stop computer control`}
                 </Button>
               }
             />
@@ -203,14 +201,14 @@ export default function PcSettings() {
             }
             control={
               <Button type="button" variant="outline" size="sm" onClick={retry}>
-                {gt("Retry")}
+                {gt`Retry`}
               </Button>
             }
           />
         ) : (
           !state && (
             <SettingsRow
-              title={<span role="status">{gt("Loading computer control settings…")}</span>}
+              title={<span role="status">{gt`Loading computer control settings…`}</span>}
             />
           )
         )}
@@ -218,11 +216,11 @@ export default function PcSettings() {
       {state && (
         <FoldedSettingsSection
           id="pc-control-history"
-          title={gt("Action log")}
+          title={gt`Action log`}
           summary={String(state.history.length)}
         >
           {state.history.length === 0 ? (
-            <SettingsRow title={gt("No actions yet.")} />
+            <SettingsRow title={gt`No actions yet.`} />
           ) : (
             state.history
               .toReversed()
@@ -231,7 +229,7 @@ export default function PcSettings() {
                   key={entry.id}
                   title={m(actionLabels[entry.op] ?? msg("Request"))}
                   description={new Date(entry.time).toLocaleTimeString()}
-                  status={entry.status === "ok" ? gt("Done") : gt("Not completed")}
+                  status={entry.status === "ok" ? gt`Done` : gt`Not completed`}
                 />
               ))
           )}

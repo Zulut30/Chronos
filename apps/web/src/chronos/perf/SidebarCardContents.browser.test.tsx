@@ -6,7 +6,7 @@ import { SidebarCardContents } from "./SidebarCardContents";
 
 it("retains focused sidebar controls outside the viewport and restores the full card", async () => {
   const contents = vi.fn(() => <button>Open changes</button>);
-  const card = (visible: boolean) => <SidebarCardContents renderContents={visible} compact={false} title="Thread">
+  const card = (visible: boolean) => <SidebarCardContents renderContents={visible} cardHeight="4.875rem" titleGrows={false} title="Thread">
     {contents}
   </SidebarCardContents>;
   const view = await render(card(false));

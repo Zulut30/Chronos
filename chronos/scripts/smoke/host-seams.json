@@ -38,8 +38,8 @@
   },
   {
     "selector": "[data-chat-composer-main-surface]",
-    "owner": "apps/web/src/components/chat/ComposerSurface.tsx",
-    "marker": "data-chat-composer-main-surface",
+    "owner": "apps/web/src/components/chat/ChatComposer.tsx",
+    "marker": "data-chat-composer-main-surface=\"true\"",
     "modules": [
       "30-tasks.js"
     ]
@@ -175,7 +175,7 @@
   {
     "selector": "[data-model-picker-provider]",
     "owner": "apps/web/src/components/chat/ModelPickerSidebar.tsx",
-    "marker": "data-model-picker-provider={entry.instanceId}",
+    "marker": "data-model-picker-provider={props.entry.instanceId}",
     "modules": [
       "28-model-account.js"
     ]
@@ -561,7 +561,7 @@
   {
     "selector": ".composer-tiptap",
     "owner": "apps/web/src/components/ComposerPromptEditorTiptap.tsx",
-    "marker": "\"composer-tiptap\"",
+    "marker": "\"composer-tiptap ",
     "modules": [
       "05",
       "20",

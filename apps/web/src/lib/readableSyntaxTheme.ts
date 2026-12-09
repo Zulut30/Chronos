@@ -73,7 +73,7 @@ const DARK_LIGHTER_COLORS = new Set(["#737373"]);
 const DARK_LIGHTER_MIN_CONTRAST = 5.4;
 
 /** The t3-light color for a pierre-light syntax color. */
-export function readableSyntaxColor(color: string): string {
+function readableSyntaxColor(color: string): string {
   return readableOnLightCode(
     color,
     FURTHER_COLORS.has(color.toLowerCase()) ? FURTHER_MIN_CONTRAST : MIN_CONTRAST,

@@ -42,7 +42,7 @@ export function TrelloCardFields({
                   disabled={busy}
                   onClick={() => setDraft(localInput(detail.due))}
                 >
-                  {gt("Edit")}
+                  {gt`Edit`}
                 </Button>
               )}
             </>
@@ -63,10 +63,10 @@ export function TrelloCardFields({
                   if (await onSave(draft ? new Date(draft).toISOString() : null)) setDraft(null);
                 }}
               >
-                {gt("Save")}
+                {gt`Save`}
               </Button>
               <Button size="xs" variant="outline" disabled={busy} onClick={() => setDraft(null)}>
-                {gt("Cancel")}
+                {gt`Cancel`}
               </Button>
             </>
           )}
