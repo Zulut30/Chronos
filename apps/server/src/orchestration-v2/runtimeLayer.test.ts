@@ -3628,7 +3628,7 @@ const writeHtmlRenderRun = Effect.fn("test.writeHtmlRenderRun")(function* (input
 });
 
 it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
-  it.effect("deleting a thread deletes nested and archived subagent threads", () =>
+  it.effect("deleting a thread keeps nested and archived subagent conversations", () =>
     Effect.gen(function* () {
       const orchestrator = yield* Orchestrator.OrchestratorV2;
       const eventSink = yield* EventSink.EventSinkV2;
@@ -3684,8 +3684,10 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         threadId: parentId,
       });
 
-      assert.isNotNull((yield* orchestrator.getThreadProjection(childId)).thread.deletedAt);
-      assert.isNotNull((yield* orchestrator.getThreadProjection(grandchildId)).thread.deletedAt);
+      assert.isNotNull((yield* orchestrator.getThreadProjection(parentId)).thread.deletedAt);
+      assert.isNull((yield* orchestrator.getThreadProjection(childId)).thread.deletedAt);
+      assert.isNotNull((yield* orchestrator.getThreadProjection(childId)).thread.archivedAt);
+      assert.isNull((yield* orchestrator.getThreadProjection(grandchildId)).thread.deletedAt);
       assert.isNull((yield* orchestrator.getThreadProjection(otherId)).thread.deletedAt);
     }),
   );

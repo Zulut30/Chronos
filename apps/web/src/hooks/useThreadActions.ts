@@ -551,15 +551,11 @@ export function useThreadActions() {
         : null;
     const entries = family?._tag === "Success" ? [...threads, ...family.value.threads] : threads;
     const removedIds = new Set<ThreadId>(deletedIds);
-    const visited = new Set<ThreadId>([threadRef.threadId, ...removedIds]);
-    // Mirror Orchestrator.liveDeletionCascadeIds: side chats and subagents cascade.
-    for (const parentId of visited) {
-      for (const { id, lineage } of entries) {
-        if (lineage.parentThreadId !== parentId) continue;
-        if (lineage.sideChat === true || lineage.relationshipToParent === "subagent") {
-          visited.add(id);
-          removedIds.add(id);
-        }
+    const selected = new Set([threadRef.threadId, ...removedIds]);
+    // chronos: a surviving subagent still owns its checkout, even when its parent is deleted.
+    for (const { id, lineage } of entries) {
+      if (lineage.sideChat === true && lineage.parentThreadId && selected.has(lineage.parentThreadId)) {
+        removedIds.add(id);
       }
     }
     const survivingThreads = threads.filter(

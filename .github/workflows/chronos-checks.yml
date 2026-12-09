@@ -82,7 +82,8 @@ jobs:
         run: |
           runtime=$(node -p "require('electron')")
           "$runtime" -e "const db=new (require('node:sqlite').DatabaseSync)(':memory:'); console.log(process.versions.electron, process.versions.node, db.prepare('SELECT 1 AS ok').get()); db.close()"
-          "$runtime" --test ../../chronos/scripts/smoke/service*.test.mjs
+          # Each suite reserves and reopens loopback ports for its own service hosts.
+          "$runtime" --test --test-concurrency=1 ../../chronos/scripts/smoke/service*.test.mjs
           "$runtime" --test ../../chronos/services/*/*.test.mjs
 
       - name: Chronos desktop module lint

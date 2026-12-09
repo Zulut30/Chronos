@@ -2987,6 +2987,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         const { runtime, thread } = yield* resumed([
           out("session.prompt", { sessionID: SESSION, id: PROMPT_ID, text: "<any>" }),
           promptAccepted,
+          event("session.execution.started", { sessionID: SESSION }),
           event("session.tool.input.started", tool),
           event("session.tool.called", {
             ...tool,
