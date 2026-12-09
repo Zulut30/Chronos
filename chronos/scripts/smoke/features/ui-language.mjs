@@ -63,46 +63,6 @@ export async function check({ client, opts, viewport }) {
   const { evaluate, until, route, click, language, key } = settingsDriver(client);
   async function verifyUpdateTooltip(locale) {
     if (process.env.T3CODE_DISABLE_AUTO_UPDATE !== "1") return null;
-    // The pinned smoke CLI can have an update. Its provider action occupies the same
-    // sidebar button as the idle desktop tooltip. Isolate that state on the disposable install.
-    if (!opts.launch || opts.profile !== "clean" || !opts.requireProvider) return readUpdateTooltip(locale);
-    const switches = '[data-slot=settings-row]:has(button[aria-pressed]) [role=switch]';
-    const checked = selector => evaluate(`document.querySelector(${JSON.stringify(selector)})?.getAttribute("aria-checked")`);
-    await route("/settings/providers");
-    await until("Codex instance switch", async () => ["true", "false"].includes(await checked(switches + '[aria-label*="Codex" i]')));
-    const enabled = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(switches)}))
-      .filter(el => el.getAttribute("aria-checked") === "true" && !el.disabled &&
-        (el.closest("[data-slot=settings-row]").querySelector("code, [aria-haspopup=dialog]") || /Codex/i.test(el.ariaLabel)))
-      .map(el => el.ariaLabel)`);
-    const changed = [];
-    async function waitForState(selector, value) {
-      await until(selector + " checked=" + value, async () => {
-        if (await evaluate("window.__TSR_ROUTER__?.state.location.pathname") !== "/settings/providers") await route("/settings/providers");
-        return await checked(selector) === value;
-      });
-    }
-    try {
-      for (const label of enabled) {
-        const selector = switches + "[aria-label=" + JSON.stringify(label) + "]";
-        await click(selector);
-        changed.push(selector);
-        await waitForState(selector, "false");
-      }
-      await route("/");
-      return await readUpdateTooltip(locale);
-    } finally {
-      if (changed.length) {
-        await route("/settings/providers");
-        for (const selector of changed.reverse()) {
-          if (await checked(selector) === "true") continue;
-          await click(selector + '[aria-checked=false]');
-          await waitForState(selector, "true");
-        }
-      }
-      await route("/");
-    }
-  }
-  async function readUpdateTooltip(locale) {
     const [title, detail] = locale === "ru"
       ? ["Обновления недоступны", "Автообновление отключено параметром T3CODE_DISABLE_AUTO_UPDATE."]
       : ["Updates unavailable", "Automatic updates are disabled by T3CODE_DISABLE_AUTO_UPDATE."];
@@ -118,7 +78,14 @@ export async function check({ client, opts, viewport }) {
     }).catch(async error => {
       const buttons = await evaluate(`Array.from(document.querySelectorAll('[data-slot=sidebar-footer] button[aria-label]'),
         button => button.getAttribute("aria-label"))`);
-      throw Error(error.message + " Footer controls: " + JSON.stringify(buttons), { cause: error });
+      await route("/settings/providers");
+      const providers = await evaluate(`Array.from(document.querySelectorAll('[data-slot=settings-row]:has(button[aria-pressed])'), row => ({
+        name: row.querySelector("button[aria-pressed]").ariaLabel,
+        enabled: row.querySelector("[role=switch]")?.ariaChecked,
+        version: row.querySelector("code")?.textContent,
+        advisory: row.querySelector("button[aria-haspopup]")?.ariaLabel,
+      }))`);
+      throw Error(error.message + " Footer: " + JSON.stringify(buttons) + " Providers: " + JSON.stringify(providers), { cause: error });
     });
     assert.ok(point.label.includes(title) && point.label.includes(detail), point.label);
     await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y });
