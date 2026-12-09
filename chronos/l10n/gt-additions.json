@@ -10,6 +10,13 @@
     "Attachments": "Вложения",
     "Trello credentials": "Данные доступа Trello"
   },
+  "trees": {
+    "e24e37b097fc521a": [["Open in ", ["editor"]], ["Открыть в ", ["editor", "select", {"Проводник": "Проводнике", "Файлы": "приложении «Файлы»", "other": [["editor"]]}]]],
+    "fbe4817d2282af64": [["Open in ", ["app"]], ["Открыть в ", ["app", "select", {"Проводник": "Проводнике", "Файлы": "приложении «Файлы»", "other": [["app"]]}]]],
+    "c301d61dac5c8752": [["Opened in ", ["editor"]], ["Открыто в ", ["editor", "select", {"Проводник": "Проводнике", "Файлы": "приложении «Файлы»", "other": [["editor"]]}]]],
+    "e79dec7f0ce21466": [["Open in ", ["fileManager"]], ["Открыть в ", ["fileManager", "select", {"Проводник": "Проводнике", "Файлы": "приложении «Файлы»", "other": [["fileManager"]]}]]],
+    "cf0a17d6b4b901cd": [[["list", "select", {"other": "Saved issue views", "pullRequest": "Saved pull request views"}]], [["list", "select", {"other": "Сохранённые представления задач", "pullRequest": "Сохранённые представления пул-реквестов"}]]]
+  },
   "messages": {
     "No usage sources configured.": "Источники расхода не настроены.",
     "Queued · will be sent after the current turn": "В очереди · будет отправлено после текущего хода",
@@ -17,10 +24,6 @@
     "Continue after reset": "Продолжить после сброса",
     "Run one missed occurrence on next startup": "Выполнить один пропущенный запуск при следующем старте",
     "Skipped: the app was closed": "Пропущено: приложение было закрыто",
-    "Open in {editor}": "Открыть в {editor, select, Проводник {Проводнике} Файлы {приложении «Файлы»} other {{editor}}}",
-    "Opened in {editor}": "Открыто в {editor, select, Проводник {Проводнике} Файлы {приложении «Файлы»} other {{editor}}}",
-    "Open in {fileManager}": "Открыть в {fileManager, select, Проводник {Проводнике} Файлы {приложении «Файлы»} other {{fileManager}}}",
-    "Open in {app}": "Открыть в {app, select, Проводник {Проводнике} Файлы {приложении «Файлы»} other {{app}}}",
     "Issues": "Задачи трекеров",
     "Issues breadcrumb": "Навигация по задачам трекеров",
     "Issues Assigned to Me": "Назначенные мне задачи",
@@ -34,7 +37,6 @@
     "Issue title": "Заголовок задачи",
     "Issue state, {state}": "Состояние задачи: {state}",
     "Link issue to a thread": "Привязать задачу к треду",
-    "{list, select, pullRequest {Saved pull request views} other {Saved issue views}}": "{list, select, pullRequest {Сохранённые представления пул-реквестов} other {Сохранённые представления задач}}",
     "Could not load this issue": "Не удалось загрузить задачу",
     "Linked issues": "Привязанные задачи",
     "Issue trackers": "Трекеры задач",
@@ -61,28 +63,28 @@
     "Context compacts automatically when needed.": "Контекст сжимается автоматически, когда нужно."
   },
   "issueStates": {
-    "6a717189b43e9f0e": ["Open", "Открыта"],
-    "f8700aef3eb2cf71": ["Closed", "Закрыта"]
+    "0b5fd614f5e2d41c": ["Open", "Открыта"],
+    "aafd11c2573b140b": ["Closed", "Закрыта"]
   },
   "settings4774": {
-    "0699bc3ac93c5c4e": ["Click", "Нажать"],
-    "81d0d1e78b196630": [
+    "1a19ffd5300cba52": ["Click", "Нажать"],
+    "236a3358c0e50ed0": [
       "General",
       "Общие"
     ],
-    "fa19046edd6cfbd4": [
+    "6e5333e2ae0c75fd": [
       "Appearance",
       "Внешний вид"
     ],
-    "2a546119bf3879ee": [
+    "3da73251e71a30f9": [
       "Archive",
       "Архив"
     ],
-    "f41ea186c275b56e": [
+    "b9048fe222bb7936": [
       "About",
       "О программе"
     ],
-    "bdf39fd139a04325": [
+    "557a6e22489fb58d": [
       "Working section",
       "Раздел «В работе»"
     ],
@@ -90,15 +92,15 @@
       "Fold working and monitoring threads into a Working section. They return to the top of the inbox when they need you. The boring sidebar in Labs has no Working section.",
       "Свернуть треды в работе и под наблюдением в раздел «В работе». Когда им нужно ваше внимание, они возвращаются наверх входящих. В упрощённой боковой панели из раздела «Лаборатория» этой группы нет."
     ],
-    "7eed14b9c7fd7661": [
+    "2d305326dda2e5da": [
       "System default",
       "Как в системе"
     ],
-    "51497bd401292062": [
+    "3f661cf6f276edfa": [
       "Hold",
       "Удержание"
     ],
-    "1de0df2b8a4fb96e": [
+    "e3c934558953f8ae": [
       "Sharing & access",
       "Общий доступ"
     ],
@@ -106,7 +108,7 @@
       "Appearance",
       "Внешний вид"
     ],
-    "f2bf529f85e05494": [
+    "b5833e5aa46f8faa": [
       "Sharing & access",
       "Общий доступ"
     ],
@@ -114,15 +116,15 @@
       "System default",
       "Как в системе"
     ],
-    "45928549c050a1b4": [
+    "cd68c58680f1bf16": [
       "Hold",
       "Удержание"
     ],
-    "0a59e086514a62a9": [
+    "d539069ef50b4453": [
       "Source control & issues",
       "Контроль версий"
     ],
-    "4ec62c39ca3192bf": [
+    "b9bb3d505fb6423f": [
       "Source control & issues",
       "Контроль версий"
     ]

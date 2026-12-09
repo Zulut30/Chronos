@@ -48,6 +48,8 @@ Chronos — независимый форк [pingdotgg/t3code](https://github.co
 
 ## Стыки с T3 nightly 5980
 
+[Переход с 5319 на 5980, решения по функциям и миграциям](parity/upstream-5980.md)
+
 | Участок | Поведение в Chronos |
 | --- | --- |
 | T3 Connect и Clerk | Workflow `chronos-desktop.yml` задаёт публичный ключ Clerk, JWT-шаблон и адрес relay из [.env.example](../.env.example). [Сборщик](../scripts/lib/public-config.ts) передаёт все три значения Vite. При отсутствии всей тройки [веб-клиент](../apps/web/src/cloud/publicConfig.ts) читает единый набор из `desktopBridge.connectConfig`. Частичное переопределение оставляет Connect недоступным. Изолированная репетиция отключает Connect. |

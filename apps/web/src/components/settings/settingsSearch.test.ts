@@ -135,7 +135,8 @@ describe("searchSettings", () => {
       { id: "usage", title: "Usage", to: "/settings/general", searchTerms: ["квота"] },
       { id: "quota", title: "Subscription quota", to: "/settings/threads" },
     ];
-    const translate = (label: string) => label === "Subscription quota" ? "Квота подписки" : label;
+    const translate = (message: string | Msg) =>
+      message === "Subscription quota" ? "Квота подписки" : mFallback(message);
     expect(searchSettings("квота", items, translate)[0]?.id).toBe("quota");
   });
 

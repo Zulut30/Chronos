@@ -38,6 +38,18 @@ describe("Olympus 4774 on upstream 5209", () => {
     expect(ru).toEqual({ a: "Тред", b: "В {dst} из {src}", c: ["Открыть ", node], d: "штатная форма" });
   });
 
+  it("reorders GT 2 variables by name and preserves localized select trees", () => {
+    const source = ["From ", ["from"], " to ", ["to"]];
+    const select = [["count", "plural", { other: "files" }]];
+    const native = [["count", "plural", { other: "файлов" }]];
+    const ru = { move: ["Из ", ["from"], " в ", ["to"]], count: native };
+    applyOlympusCatalog({ move: source, count: select }, ru, {
+      "From ${a} to ${b}": "В ${b} из ${a}",
+    });
+    expect(ru.move).toEqual(["В ", ["to"], " из ", ["from"]]);
+    expect(ru.count).toBe(native);
+  });
+
   it("matches whole Olympus pattern frames and preserves native fallback and rich children", () => {
     const node = { t: "b", i: 1, c: "plan" };
     const localized = { ...node, c: "тариф" };

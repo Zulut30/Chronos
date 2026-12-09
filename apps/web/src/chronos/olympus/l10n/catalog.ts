@@ -13,6 +13,7 @@ function readJson<T>(path: string): T {
 type Pattern = [string, string];
 type Overrides = {
   patterns?: Pattern[];
+  trees?: Record<string, [unknown, unknown]>;
   settings?: Record<string, [string, string]>;
   fallback?: readonly string[];
 };
@@ -75,22 +76,43 @@ export function applyOlympusCatalog(en: Catalog, ru: Catalog, pairs: Pairs, opti
       const setting = options.settings?.[id];
       target = setting?.[0] === source ? setting[1] : translate(source, []);
     } else if (Array.isArray(source)) {
-      // The nodes themselves stay intact, including nested markup and variable indexes.
-      const nativeParts = ru[id];
-      if (!Array.isArray(nativeParts)) continue;
-      const nodes: unknown[] = [];
-      const message = source.map((part) => {
-        if (typeof part === "string") return part;
-        const localized = nativeParts.find((n) => n && typeof n === "object" && n.i === part?.i);
-        nodes.push(localized ?? part);
-        return "{olyNode" + (nodes.length - 1) + "}";
-      }).join("");
-      if (nodes.length) {
-        const text = translate(message, []);
-        if (text) target = text.split(/(\{olyNode\d+\})/u).filter(Boolean).map((part) => {
-          const match = /^\{olyNode(\d+)\}$/u.exec(part);
-          return match ? nodes[Number(match[1])] : part;
-        });
+      const override = options.trees?.[id];
+      if (override && JSON.stringify(override[0]) === JSON.stringify(source)) {
+        target = override[1];
+      } else {
+        const nativeParts = ru[id];
+        if (!Array.isArray(nativeParts)) continue;
+        const nodes = new Map<string, unknown>();
+        let richIndex = 0;
+        const frame: string[] = [];
+        for (const part of source) {
+          if (typeof part === "string") {
+            frame.push(part);
+          } else if (Array.isArray(part) && part.length === 1 && typeof part[0] === "string") {
+            frame.push("{" + part[0] + "}");
+            nodes.set(part[0], part);
+          } else if (part && !Array.isArray(part) && typeof part.i === "number") {
+            const name = "olyNode" + richIndex++;
+            const localized = nativeParts.find((node) =>
+              node && !Array.isArray(node) && typeof node === "object" && node.i === part.i,
+            );
+            if (!localized) break;
+            frame.push("{" + name + "}");
+            nodes.set(name, localized);
+          } else {
+            // GT plural/select options carry their own localized child trees.
+            break;
+          }
+        }
+        const message = frame.join("");
+        if (frame.length !== source.length || !nodes.size || options.fallback?.includes(message)) continue;
+        const translated = translate(message, []);
+        if (!translated) continue;
+        const parts = translated.split(/(\{\w+\})/u).filter(Boolean);
+        if (parts.some((part) => /[{}]/u.test(part) && !nodes.has(part.slice(1, -1)))) continue;
+        if ([...nodes.keys()].some((name) => !parts.includes("{" + name + "}"))) continue;
+        target = parts.map((part) => part.startsWith("{")
+          ? nodes.get(part.slice(1, -1)) : part);
       }
     }
     if (target !== undefined && JSON.stringify(target) !== JSON.stringify(ru[id])) {
@@ -101,21 +123,15 @@ export function applyOlympusCatalog(en: Catalog, ru: Catalog, pairs: Pairs, opti
   return changed;
 }
 
-// A known plan has its own full status in DICT.exact. ICU select keys cannot contain spaces.
-// Unknown server values always use the original {method} without modification.
 function authenticatedStatus(exact: Pairs, patterns: Pattern[]) {
   const prefix = "Authenticated · ";
   const fallback = patterns.find(([regex]) => regex === "^Authenticated · (.+)$")?.[1];
   if (!fallback) return;
-  const variants: string[] = [];
-  for (const [source, target] of Object.entries(exact)) {
-    if (!source.startsWith(prefix)) continue;
-    const plan = source.slice(prefix.length);
-    if (/^[A-Za-z0-9]+(?: [A-Za-z0-9]+)*$/u.test(plan) && plan !== "other" && !/[{}']/u.test(target)) {
-      variants.push(plan.replaceAll(" ", "_") + " {" + target + "}");
-    }
-  }
-  return "{olympusPlan, select, " + variants.join(" ") + " other {" + fallback.replace("$1", "{method}") + "}}";
+  const variants = Object.fromEntries(Object.entries(exact)
+    .filter(([source]) => source.startsWith(prefix) && source.slice(prefix.length) !== "other")
+    .map(([source, target]) => [source.slice(prefix.length), target]));
+  const [before, after] = fallback.split("$1");
+  return [["method", "select", { ...variants, other: [before, ["method"], after].filter(Boolean) }]];
 }
 
 export function olympusCatalog(): Plugin {
@@ -140,7 +156,7 @@ export function olympusCatalog(): Plugin {
       if (!fixes || !/^(?:\w+:'[^']+',)*\w+:'[^']+'$/u.test(fixes)) throw new Error("Unknown Olympus WORDS format");
       const words: Pairs = Object.fromEntries([...fixes.matchAll(/(\w+):'([^']+)'/gu)].map((m) => [m[1]!, m[2]!]));
       const tables = readJson<Record<"presentational" | "strict" | "label" | "broad", Pairs>>(dictPath);
-      const additions = readJson<{ messages: Pairs; threadDetails: Pairs; settings4774: NonNullable<Overrides["settings"]>; issueStates: NonNullable<Overrides["settings"]>; runtimeLabels: string[]; nativeFallback: string[] }>(additionsPath);
+      const additions = readJson<{ messages: Pairs; trees: NonNullable<Overrides["trees"]>; threadDetails: Pairs; settings4774: NonNullable<Overrides["settings"]>; issueStates: NonNullable<Overrides["settings"]>; runtimeLabels: string[]; nativeFallback: string[] }>(additionsPath);
       const pairs = {
         ...additions.messages, ...words, ...exact, ...tables.broad, ...tables.strict, ...tables.label, ...tables.presentational,
         // 24-thread-details used to replace these labels after the static translator ran.
@@ -153,11 +169,12 @@ export function olympusCatalog(): Plugin {
       for (const label of additions.runtimeLabels) pairs[label] = exact[label]!;
       pairs["Authenticated as {olyNode0}"] = pairs["Authenticated as"] + " {olyNode0}";
       const status = authenticatedStatus(exact, patterns);
-      if (status) pairs["Authenticated · {method}"] = status;
+      const trees = { ...additions.trees };
+      if (status) trees.bcc224427dcbd12b = [["Authenticated · ", ["method"]], status];
       const ru = readJson<Catalog>(file);
       const en = readJson<Catalog>(enPath);
       const changed = applyOlympusCatalog(en, ru, pairs, {
-        patterns, settings: { ...additions.settings4774, ...additions.issueStates }, fallback: additions.nativeFallback,
+        patterns, trees, settings: { ...additions.settings4774, ...additions.issueStates }, fallback: additions.nativeFallback,
       });
       this.info("[olympus-l10n] GT Russian catalog overrides: " + changed);
       return JSON.stringify(ru);

@@ -171,7 +171,7 @@ export function composerCodeBlockHighlight(options: {
 
 type Highlighter = Awaited<ReturnType<typeof getSyntaxHighlighterPromise>>;
 
-function tokenizeBlock(
+export function tokenizeBlock(
   highlighter: Highlighter,
   code: string,
   language: string,
