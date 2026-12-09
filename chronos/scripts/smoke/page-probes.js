@@ -390,7 +390,8 @@
       if (arg?.verifyRussianNotice && document.documentElement.lang === "ru") {
         const link = document.querySelector("p a[href*=privacy]");
         const notice = link?.parentElement?.textContent ?? "";
-        if (!notice.includes("T3 Code собирает анонимные данные") || !link.textContent.includes("конфиденциальности")) {
+        if (!notice.includes("T3 Code собирает псевдонимизированные данные") ||
+            !notice.includes("Как отказаться") || !link?.textContent.includes("политику конфиденциальности")) {
           throw Error("Untranslated welcome privacy notice: " + notice);
         }
       }

@@ -1,20 +1,22 @@
+import { msg } from "gt-react";
+
 export const settingsPanels = [
   {
     id: "olympus-api-keys",
     title: "API-ключи",
-    english: "API keys",
+    english: msg("API keys"),
     selector: "[data-oly-ik-nav] button",
   },
   {
     id: "olympus-mcp",
     title: "Серверы MCP",
-    english: "MCP servers",
+    english: msg("MCP servers"),
     selector: "[data-oly-mcp-nav] button",
   },
   {
     id: "olympus-prompts",
     title: "Шаблоны промптов",
-    english: "Prompt templates",
+    english: msg("Prompt templates"),
     selector: "[data-oly-ps-nav-button]",
   },
 ] as const;

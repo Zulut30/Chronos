@@ -1,29 +1,29 @@
 // Quotas, missed runs and approvals need provider state. Verify their actual call sites
 // in the renderer selected by the English import map, plus the packaged Russian GT output.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { packedEntries } from "../packed-entries.mjs";
 
 const messageIds = [
-  "7cd354570f9e8e68", "9cca3054224a1637", "a9d9eb4b919f9f92", "02e86b138ee62faf",
-  "e3adedbb19f4f3c8", "cc5b5b737ee87aa8", "799d74fdf16baa66", "5aaf55ebc6d75c3e",
-  "8dfffc716ee299a3", "6c65fcd2980c7d68", "51660ea573583eb0", "a9ff74720000da9f",
+  "6c07fe16ad3eac79", "9cca3054224a1637", "b425da450c2c3411", "e81f9d56570952d8",
+  "e3adedbb19f4f3c8", "2045bf1f53731ff0", "c64f287c7e4ba279", "50377345c6797b72",
+  "8f9c5e889e82e119", "4f2612448710480e", "1211655f91ad3165", "da13077d0386d9da",
   // Settings host, permission editor, desktop updates and resource controls.
-  "a72840dfe8e970d9", "e3f68dbc01ed4523", "8777e39ee8671853", "9bcdaccd10e44823",
-  "18df706e68f42ea9", "ce19cbab7a347f89", "71095a868b04dec4", "2ea30a7383d16882",
-  "be79ac42a5bf4774", "e23795dd567a0bb4", "06402f8d5a03c7d7", "91ad768bf4bccd93",
-  "2b8162af67805b3e", "600f38865f001011", "e25d5bf096a8021d", "62ad23bde638a5b7",
-  "85cf1c541e45555e", "2bc8bf19019c1f09", "d5a40d094ba8bdbd", "4a0aa4ecbfc2b24b",
-  "faa4000e1c497144", "d83cace50e3e192e", "71e585a136f5fb5f",
-  "83ea1465d91cdb34", "724baefb1716842b", "7d8b45e99bf2992b", "8086b36e6d582ff9",
-  "77bc7873d636e9b6", "286158b26812f4b9", "5298649c8f9acbda", "b2be70822d55f16a",
-  "8ff5295ac69cb51d", "b994ceff7a59b4f0", "616eeb4b920ecf0b", "3433b1de49b7e93e",
-  "0699bc3ac93c5c4e", "506705376c24c857", "a171b7e4fc651336", "6857566b35bdfc48",
-  "a99e69dce82e3b0f", "92a45cd40283156f", "53284105a7423abf", "a560fd7a855648e6",
-  "091ed640e9c9fbb7", "87846c5910d14aa7", "1b694b2d5f43f68b", "c251d5fb6872abff",
-  "80ccfa40778a0de0",
+  "e682ad64d098bb98", "3364c6fdd630d1a3", "4a7d91aa0eab9313", "62e84a2bc00bc7dc",
+  "ae85896bbcfd4a67", "688fefe633059e3b", "83f267665e4c75fd", "8d6161842dcdb7a6",
+  "a5de0c4285ccc8fc", "93d5f77a67470859", "74bfc2166b52f0b4", "3b27a6a490c52fa4",
+  "06848260e7004d3d", "db32ba3895a24eb7", "13568b9bb5071697", "e646b714bff459ac",
+  "d1e9df65f957e9f3", "7914cb40ef71a6c7", "c64cdcfaeff96665", "681444fe409490c1",
+  "a63536af05ca863d", "44b7c08477214aeb", "f6939809db4e93f9",
+  "0a9da88de55937b9", "66029954dc3532cb", "61dd792e35bc54e8", "1b3905e28146fb46",
+  "a4620bf76d66be52", "48d82a6447468235", "ecfd6a27bd12e934", "7b0aa21dde485b57",
+  "945e3cef01470796", "e57a4d755c7ec1ce", "d88ba50cc747d372", "fa2cfbf1447c4d62",
+  "1a19ffd5300cba52", "816d5c0e235cd562", "d98a41c47d07d4fc", "278fe53e2273ff00",
+  "0e335e8c01f23fbb", "04dc5129d8fa78c1", "fa7a2d5631b87a4b", "ee8dfb88b2190da5",
+  "4bcbacc7d208e3e1", "87846c5910d14aa7", "e05a4476e173a8ae", "34f769024efe9d2f",
+  "2c06706781a1a04b",
   // Narrow provider setup control (including its tooltip) and terminal input feedback.
-  "2029db2cc30beb6d", "517cfb8f24123f5b", "c6a5e90cf5035f81", "1f80a0526273f00c",
+  "4d6e99a8f2d89906", "4a2910e1cc245da8", "187e78d55e31df98", "91036859cbc457cc",
 ];
 const catalogs = new URL("../../../../apps/web/src/i18n/translations/", import.meta.url);
 const source = locale => JSON.parse(readFileSync(new URL(locale + ".json", catalogs), "utf8"));
@@ -54,17 +54,24 @@ export async function verifyPackedLanguage(archive) {
   }
   const missing = new Set(messageIds);
   for (const id of messageIds) {
-    assert.doesNotMatch(en[id], /\p{Script=Cyrillic}/u, id);
-    assert.match(ru[id], /\p{Script=Cyrillic}/u, id);
-    assert.equal(shipped[id], ru[id], en[id] + " in the shipped Russian catalog");
+    assert.ok(Object.hasOwn(en, id), "Missing English message " + id);
+    assert.doesNotMatch(JSON.stringify(en[id]), /\p{Script=Cyrillic}/u, id);
+    assert.match(JSON.stringify(ru[id]), /\p{Script=Cyrillic}/u, id);
+    assert.deepEqual(shipped[id], ru[id], id + " in the shipped Russian catalog");
   }
   // GT renders English from each component's fallback. Exclude locale/dictionary
   // assets and shadowed Russian modules, which could otherwise mask a broken fallback.
-  const locales = /^\/assets\/(?:de|en|es|fr|ja|ko|pt-BR|ru|sv|zh)-[\w-]{8}\.js$/;
+  const localeNames = readdirSync(catalogs).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5));
+  const locales = new RegExp("^/assets/(?:" + localeNames.join("|") + ")-[\\w-]{8}\\.js$");
   for (const [, bytes] of byPath(name => name.endsWith(".js") && !Object.hasOwn(imports, name) &&
       !locales.test(name) && !/\/assets\/(?:chronos-english|olympus)-/.test(name))) {
     const js = bytes.toString().replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-    for (const id of missing) if (js.includes(en[id])) missing.delete(id);
+    for (const id of missing) {
+      const message = en[id];
+      const present = typeof message === "string" ? js.includes(message) :
+        ['"', "'", "`"].some(q => js.includes("$_hash:" + q + id + q + ",$_tree:" + JSON.stringify(message).replaceAll('"', q)));
+      if (present) missing.delete(id);
+    }
     if (!missing.size) break;
   }
   assert.deepEqual([...missing].map(id => en[id]), [], "missing fallbacks in the selected English renderer");
