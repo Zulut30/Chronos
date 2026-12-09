@@ -3,6 +3,12 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const decorations = ["oly-spin", "oly-rise", "oly-twinkle", "oly-glint"];
 
+async function moveCaret(send) {
+  for (const type of ["rawKeyDown", "keyUp"]) {
+    await send("Input.dispatchKeyEvent", { type, key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+  }
+}
+
 export async function prepareIdleDraft(probe, send) {
   // Hosted Windows desktops can request reduced motion. Measure the same normal-motion
   // workload on both packages without changing the runner's accessibility settings.
@@ -21,6 +27,7 @@ export async function prepareIdleDraft(probe, send) {
     }
     if (state.draft && state.dark && state.theme === "olympus") {
       await probe("focusDraftEditor");
+      await moveCaret(send);
       assert.equal(state.reduced, false, "Benchmark requires normal motion preference");
       await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 40, y: 100 });
       state = await probe("draftMotion");
@@ -54,9 +61,10 @@ export async function verifyResume(probe, send, start, end) {
   await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 45, y: 102 });
   await sleep(200);
   const resumed = await probe("draftMotion");
-  assert.equal(resumed.caret, "auto", "Input must restore normal caret blinking");
   for (const name of decorations) {
     assert.equal(resumed.animations[name], "running");
     assert.ok(resumed.times[name] > end.times[name], name + " did not continue from the paused phase");
   }
+  await moveCaret(send);
+  assert.equal((await probe("draftMotion")).caret, "auto", "Editor input must restore normal caret blinking");
 }
