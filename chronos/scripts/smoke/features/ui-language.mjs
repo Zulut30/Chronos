@@ -203,11 +203,6 @@ export async function check({ client, opts, viewport }) {
     const cyrillic = lines.filter(line => /\p{Script=Cyrillic}/u.test(line));
     assert.deepEqual(cyrillic, [], id + " contains Cyrillic: " + JSON.stringify(cyrillic));
   }
-  async function verifyMcp(locale) {
-    if (!opts.verifyMcpSettings) return;
-    const { verifyMcpSettings } = await import("./mcp-settings.mjs");
-    await verifyMcpSettings({ client, opts, viewport, locale, evaluate, until, route, click, key });
-  }
   const updateTooltips = {};
   try {
     await language("en");
@@ -251,7 +246,6 @@ export async function check({ client, opts, viewport }) {
     await verifyThemeLibrary({ client, evaluate, until });
     for (const [id, selector, text, loadedPanel] of [
       ["API keys", "[data-oly-ik-nav] button", "Scrape.do"],
-      ["MCP", "[data-oly-mcp-nav] button", "Settings location", "#path:not([hidden]) code"],
       ["templates", "[data-oly-ps-nav-button]", "Your templates"],
     ]) {
       await route("/settings/general");
@@ -288,14 +282,11 @@ export async function check({ client, opts, viewport }) {
       return !welcome.wasWelcome && await client.probe("ensureDraft");
     });
     updateTooltips.en = await verifyUpdateTooltip("en");
-    await verifyMcp("en");
     await click("button[aria-label=Artifacts]");
     await scan("artifact gallery", "Artifacts", "[data-artifact-gallery]");
     await click(".art-head button[aria-label=Close]");
     for (const [id, selector, text, loadedPanel] of [
       ["Tasks", "[data-oly-tasks]", "All projects"],
-      ["Studio", "button[aria-label=Studio]", "Boards", "#view .cards [data-new]"],
-      ["Skills", "[data-oly-skills] button,button[data-oly-skills]", "All skills", "#main .row[data-open], #main .empty"],
     ]) {
       await click(selector);
       await scan(id, text, loadedPanel);
@@ -307,7 +298,6 @@ export async function check({ client, opts, viewport }) {
   }
   await compactLanguagePicker("ru");
   await verifyWorkingSection("ru");
-  await verifyMcp("ru");
   await route("/");
   updateTooltips.ru = await verifyUpdateTooltip("ru");
   assert.equal(await evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('/chronos-english-'))"), false);

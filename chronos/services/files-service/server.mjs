@@ -247,6 +247,10 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://127.0.0.1');
   try {
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    if (/^\/(?:api\/artifacts\/|chronos-ui-|artifacts\.(?:html|css|js)$|artifact-view\.html$)/.test(u.pathname)) {
+      const { serveGallery } = await import('../artifacts/gallery.mjs');
+      return await serveGallery(req, res, u.pathname, send, readJson);
+    }
     if (req.method === 'GET' && u.pathname === '/health') return send(res, 200, { ok: true, service: 'oly-files', dest: DEST, localEnvId: localEnvId() });
     if (req.method === 'GET' && u.pathname === '/job') { const j = jobs.get(u.searchParams.get('id') || ''); return j ? send(res, 200, pub(j)) : send(res, 404, { error: 'Нет такой задачи' }); }
     if (req.method !== 'POST') return send(res, 404, { error: 'not found' });

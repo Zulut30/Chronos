@@ -158,7 +158,7 @@ async function benchmark() {
   ).trim();
   if (mode === "web") {
     await page("Network.setBlockedURLs", {
-      urls: Array.from({ length: 8 }, (_, i) => "*:" + (4517 + i) + "/*"),
+      urls: [4518,4519,4522,4524].map(port => "*:" + port + "/*"),
     });
     const { credential } = JSON.parse(run(exe, [entry, "auth", "pairing", "create", "--json"], nodeEnv));
     const cookies = (await post("/api/auth/browser-session", { credential })).headers.getSetCookie();

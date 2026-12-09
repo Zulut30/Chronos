@@ -1,10 +1,9 @@
 import * as NodeTimersPromises from "node:timers/promises";
 
 async function verifyChatSettings(client) {
-  // Notifications depend on budget. Turn notifications off first and restore them last.
-  const rows = ["88-rich-text", "40-files", "20-speed", "26-notifications", "22-budget",
+  const rows = ["88-rich-text", "40-files", "20-speed", "26-notifications",
     "10-plan-mode", "93-chat-panels", "15-lang-icons"].map(id => "#olympus-" + id);
-  const globals = ["__olyRichText", "__olyFiles", "__olySpeed", "__olyNotifications", "__olyBudget",
+  const globals = ["__olyRichText", "__olyFiles", "__olySpeed", "__olyNotifications",
     "__olyPlanUi", "__olyPanels", "__olyLangIcons"];
   async function waitFor(description, check) {
     const deadline = Date.now() + 15_000;

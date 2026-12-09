@@ -41,7 +41,7 @@ async function publish(input, context = {}) {
     threadId:context.threadId ?? input.origin?.threadId,
     environmentId:context.environmentId ?? input.origin?.environmentId,
   });
-  const link = "http://127.0.0.1:4520/artifact-view.html?id="+result.id;
+  const link = "http://127.0.0.1:4519/artifact-view.html?id="+result.id;
   const label = input.title.replace(/[\[\]\\]/g," ");
   return {...result,link,markdown:"["+label+"]("+link+")",quickstart};
 }
@@ -60,7 +60,7 @@ export const artifactTools = [
       label:"Первая версия", capabilities:["theme"], files:{"index.html":html}};
   }),
   tool("publish", quickstart,
-    { id: string, source: string, origin: {type:"object",description:"Тред-источник при прямом вызове Студии. В artifact_studio определяется автоматически.",
+    { id: string, source: string, origin: {type:"object",description:"Тред-источник при прямом вызове. В artifact_studio определяется автоматически.",
       properties:{threadId:string,environmentId:string},required:["threadId","environmentId"]}, title: string, description: string, icon: string, label: string,
       capabilities: {type:"array",items:{type:"string",enum:capabilities}},
       expectedVersion: { type: "integer" }, files: { type: "object", additionalProperties: {oneOf:[string,{type:"object",properties:{encoding:{const:"base64"},data:string},required:["encoding","data"],additionalProperties:false}]} } },

@@ -12,11 +12,10 @@
 
 ## Серверы MCP
 
-По запросу пользователя от 27 ноября 2026 года модуль `90-mcp-manager.js` оставляет штатную шапку настроек и добавляет текущий пункт в её навигационную цепочку. Клик по свободной части строки вызывает ту же кнопку MCP, что используют клавиатура и поиск. При закрытии панели из iframe фокус возвращается к этой кнопке. Контракт темы передаёт сервису также шрифты, базовый размер, фон диалога и цвета контролов. Контролы и меню находятся в [интерфейсе сервиса](../services/mcp-manager/index.html). Таблица ниже содержит исходный хеш LIVE. Хеш поставляемой версии закреплён в [описи стыков](feature-seams.json).
 
 ## Навигация в настройках
 
-В 4774 и 5209 кнопки «API-ключи» и «Серверы MCP» открывают панели поверх текущего раздела T3. Обработчики ухода в `80-integrations.js` и `90-mcp-manager.js` распознают штатный атрибут `data-settings-section`, который оба модуля удаляют со своих кнопок. Эталонный smoke 4774 открывал и закрывал каждую панель по отдельности.
+В 4774 и 5209 кнопки «API-ключи» и «Серверы MCP» открывают панели поверх текущего раздела T3. Обработчики ухода в `80-integrations.js` распознают штатный атрибут `data-settings-section`, который оба модуля удаляют со своих кнопок. Эталонный smoke 4774 открывал и закрывал каждую панель по отдельности.
 
 Хост [settingsNavigation.ts](../../apps/web/src/chronos/olympus/settingsNavigation.ts) закрывает соседнюю панель до обработки клика и обе панели при смене URL в роутере. Подсветка и `aria-current` следуют видимой панели, а после её закрытия — штатному разделу. Встроенные панели сохраняют URL и историю родительского раздела. Сценарий smoke `settings-panel-navigation` проверяет смену панели и возврат в «Общие».
 
@@ -31,13 +30,10 @@
 | `05-oly-core.js` | [`apps/web/src/chronos/olympus/features/05-oly-core.js:1`](../../apps/web/src/chronos/olympus/features/05-oly-core.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:1`](../../apps/web/src/chronos/olympus/prologue.ts#L1) | `[0, 6914)` · `316e94900ad6ee1a` |
 | `17-servers.js` | [`apps/web/src/chronos/olympus/features/17-servers.js:1`](../../apps/web/src/chronos/olympus/features/17-servers.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:2`](../../apps/web/src/chronos/olympus/prologue.ts#L2) | `[6914, 7629)` · `28da8c8d464977bf` |
 | `10-plan-mode.js` | [`apps/web/src/chronos/olympus/features/10-plan-mode.js:1`](../../apps/web/src/chronos/olympus/features/10-plan-mode.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:4`](../../apps/web/src/chronos/olympus/prologue.ts#L4) | `[7630, 22699)` · `eb069222c5d348c7` |
-| `92-studio-shell.js` | [`apps/web/src/chronos/olympus/features/92-studio-shell.js:1`](../../apps/web/src/chronos/olympus/features/92-studio-shell.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:6`](../../apps/web/src/chronos/olympus/prologue.ts#L6) | `[22700, 29638)` · `19c08e2129f7e32e` |
-| `90-mcp-manager.js` | [`apps/web/src/chronos/olympus/features/90-mcp-manager.js:1`](../../apps/web/src/chronos/olympus/features/90-mcp-manager.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:8`](../../apps/web/src/chronos/olympus/prologue.ts#L8) | `[29639, 38707)` · `14e0607abd90cf5d` |
 | `91-prompts-settings.js` | [`apps/web/src/chronos/olympus/features/91-prompts-settings.js:1`](../../apps/web/src/chronos/olympus/features/91-prompts-settings.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:9`](../../apps/web/src/chronos/olympus/prologue.ts#L9) | `[38707, 70000)` · `686332849829ed7d` |
 | `88-rich-text.js` | [`apps/web/src/chronos/olympus/features/88-rich-text.js:1`](../../apps/web/src/chronos/olympus/features/88-rich-text.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:11`](../../apps/web/src/chronos/olympus/prologue.ts#L11) | `[70001, 85058)` · `c151a51c8c0f8648` |
 | `extras.js` | [`apps/web/src/chronos/olympus/features/extras.js:1`](../../apps/web/src/chronos/olympus/features/extras.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:13`](../../apps/web/src/chronos/olympus/prologue.ts#L13) | `[85059, 96052)` · `cbbd17bfb07c5a76` |
 | `20-speed.js` | [`apps/web/src/chronos/olympus/features/20-speed.js:1`](../../apps/web/src/chronos/olympus/features/20-speed.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:15`](../../apps/web/src/chronos/olympus/prologue.ts#L15) | `[96053, 149802)` · `f7c10e7ac6ffa0e7` |
-| `22-budget.js` | [`apps/web/src/chronos/olympus/features/22-budget.js:1`](../../apps/web/src/chronos/olympus/features/22-budget.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:17`](../../apps/web/src/chronos/olympus/prologue.ts#L17) | `[149803, 171519)` · `cdf044efb22be6e4` |
 | `24-thread-details.js` | [`apps/web/src/chronos/olympus/features/24-thread-details.js:1`](../../apps/web/src/chronos/olympus/features/24-thread-details.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:19`](../../apps/web/src/chronos/olympus/prologue.ts#L19) | `[171520, 185073)` · `9731067d5a550ba8` |
 | `25-bg-tasks.js` | [`apps/web/src/chronos/olympus/features/25-bg-tasks.js:1`](../../apps/web/src/chronos/olympus/features/25-bg-tasks.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:20`](../../apps/web/src/chronos/olympus/prologue.ts#L20) | `[185073, 220819)` · `c390e728fa6b965e` |
 | `26-notifications.js` | [`apps/web/src/chronos/olympus/features/26-notifications.js:1`](../../apps/web/src/chronos/olympus/features/26-notifications.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:22`](../../apps/web/src/chronos/olympus/prologue.ts#L22) | `[220820, 242061)` · `b3e471eddfce16f7` |
@@ -46,7 +42,6 @@
 | `40-files.js` | [`apps/web/src/chronos/olympus/features/40-files.js:1`](../../apps/web/src/chronos/olympus/features/40-files.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:27`](../../apps/web/src/chronos/olympus/prologue.ts#L27) | `[349883, 382385)` · `79b98e58b16399b6` |
 | `55-composer.js` | [`apps/web/src/chronos/olympus/features/55-composer.js:1`](../../apps/web/src/chronos/olympus/features/55-composer.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:29`](../../apps/web/src/chronos/olympus/prologue.ts#L29) | `[382386, 413253)` · `e3a509e8c39816fd` |
 | `50-machines.js` | [`apps/web/src/chronos/olympus/features/50-machines.js:1`](../../apps/web/src/chronos/olympus/features/50-machines.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:31`](../../apps/web/src/chronos/olympus/prologue.ts#L31) | `[413254, 434729)` · `49bb7932283e6bd1` |
-| `60-studio.js` | [`apps/web/src/chronos/olympus/features/60-studio.js:1`](../../apps/web/src/chronos/olympus/features/60-studio.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:33`](../../apps/web/src/chronos/olympus/prologue.ts#L33) | `[434730, 461857)` · `cf2faf1cd8e1d784` |
 | `70-openrouter.js` | [`apps/web/src/chronos/olympus/features/70-openrouter.js:1`](../../apps/web/src/chronos/olympus/features/70-openrouter.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:35`](../../apps/web/src/chronos/olympus/prologue.ts#L35) | `[461858, 479618)` · `a0a9f35e6f4b2b12` |
 | `80-integrations.js` | [`apps/web/src/chronos/olympus/features/80-integrations.js:1`](../../apps/web/src/chronos/olympus/features/80-integrations.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:37`](../../apps/web/src/chronos/olympus/prologue.ts#L37) | `[479619, 506993)` · `ebfb65a0ddb13b87` |
 | `87-ru-fixes.js` | [`apps/web/src/chronos/olympus/features/87-ru-fixes.js:1`](../../apps/web/src/chronos/olympus/features/87-ru-fixes.js#L1) | [`apps/web/src/chronos/olympus/prologue.ts:39`](../../apps/web/src/chronos/olympus/prologue.ts#L39) | `[506994, 510219)` · `9c617dcf023e8796` |
@@ -85,7 +80,7 @@
 | `DiffPanel-BVARAjwr.js N01` | [`apps/web/src/components/DiffPanel.tsx:1`](../../apps/web/src/components/DiffPanel.tsx#L1) | Импорт совпадает с компонентом, который штатный код экспортирует из `chat/PierreEntryIcon`. |
 | `DiffPanel-BVARAjwr.js N02` | [`apps/web/src/components/DiffPanel.tsx:1470`](../../apps/web/src/components/DiffPanel.tsx#L1470) | В сгенерированном JSX первый ребёнок Fragment — прежний переключатель, включая загрузчик для pending. |
 | `DiffPanel-BVARAjwr.js N03` | [`apps/web/src/components/DiffPanel.tsx:1484`](../../apps/web/src/components/DiffPanel.tsx#L1484) | Второй ребёнок — иконка того же пути с `kind="file"`, текущей темой и классом `size-3.5`. |
-| `pierre-icons-Bzfbe5S-.js N01` | [`apps/web/src/pierre-icons.ts:195`](../../apps/web/src/pierre-icons.ts#L195) | На исходнике Pierre 1.0.0-beta.6 в памяти применён JS-hunk патча. Проверены общая таблица standard/complete, реальный resolver для CMD и Excalidraw и итоговая строка document-спрайта. Вызов apply и синхронизация строки идут перед созданием resolver. |
+| `pierre-icons-Bzfbe5S-.js N01` | [`apps/web/src/pierre-icons.ts:195`](../../apps/web/src/pierre-icons.ts#L195) | На исходнике Pierre 1.0.0-beta.6 в памяти применён JS-hunk патча. Проверены общая таблица standard/complete, реальный resolver для CMD и редактора досок и итоговая строка document-спрайта. Вызов apply и синхронизация строки идут перед созданием resolver. |
 | `UsageLimits-MnFl4D3C.js N01` | [`apps/web/src/components/usage/usageProviders.ts:35`](../../apps/web/src/components/usage/usageProviders.ts#L35) | Проверены место после OpenCode, label `OpenRouter`, цвет `#6467F2` и driverKind `opencode`. |
 | `UsageLimits-MnFl4D3C.js N02` | [`apps/web/src/components/usage/usageProviders.ts:70`](../../apps/web/src/components/usage/usageProviders.ts#L70) | Вызов настоящей функции с одной записью при нулевых токенах и цене вернул OpenRouter. Запись без всех трёх показателей исключена. Порядок провайдеров сохранён. |
 | `main-lxHaZZx7.js N01` | [`apps/web/src/components/sidebar/SidebarThreadHeader.tsx:129`](../../apps/web/src/components/sidebar/SidebarThreadHeader.tsx#L129), [`apps/web/src/chronos/olympus/dayNightButton.tsx:5`](../../apps/web/src/chronos/olympus/dayNightButton.tsx#L5) | Последний ребёнок того же контейнера — штатная SidebarHeaderIconButton. Сверены точная русская подпись, классы span/Moon/Sun, вся CSS-строка, выбор противоположной темы и обработчик отказа сохранения. |
@@ -137,7 +132,6 @@ apps/web/src/chronos/olympus/features/10-plan-mode.js
 apps/web/src/chronos/olympus/features/15-lang-icons.js
 apps/web/src/chronos/olympus/features/17-servers.js
 apps/web/src/chronos/olympus/features/20-speed.js
-apps/web/src/chronos/olympus/features/22-budget.js
 apps/web/src/chronos/olympus/features/24-thread-details.js
 apps/web/src/chronos/olympus/features/25-bg-tasks.js
 apps/web/src/chronos/olympus/features/26-notifications.js
@@ -146,15 +140,12 @@ apps/web/src/chronos/olympus/features/30-tasks.js
 apps/web/src/chronos/olympus/features/40-files.js
 apps/web/src/chronos/olympus/features/50-machines.js
 apps/web/src/chronos/olympus/features/55-composer.js
-apps/web/src/chronos/olympus/features/60-studio.js
 apps/web/src/chronos/olympus/features/70-openrouter.js
 apps/web/src/chronos/olympus/features/80-integrations.js
 apps/web/src/chronos/olympus/features/87-ru-fixes.js
 apps/web/src/chronos/olympus/features/88-rich-markdown.chat.js
 apps/web/src/chronos/olympus/features/88-rich-text.js
-apps/web/src/chronos/olympus/features/90-mcp-manager.js
 apps/web/src/chronos/olympus/features/91-prompts-settings.js
-apps/web/src/chronos/olympus/features/92-studio-shell.js
 apps/web/src/chronos/olympus/features/93-chat-panels.js
 apps/web/src/chronos/olympus/features/extras.js
 apps/web/src/chronos/olympus/globals.d.ts

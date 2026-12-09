@@ -1,10 +1,10 @@
-import { smokeRpc } from "./features/local-rpc.mjs";
+import { findLocalSmokeSocket, smokeRpc } from "./features/local-rpc.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {writeFileSync} from "node:fs";
 
-import { verifyStudioGallery } from "./features/artifact-gallery.mjs";
+import { verifyWebGallery } from "./features/artifact-gallery.mjs";
 import { verifyTabsExample } from "./features/artifact-tabs.mjs";
 import { waitFor } from "./features/artifact-wait.mjs";
 import { verifyWarmLaunch } from "./features/artifact-warm-launch.mjs";
@@ -24,6 +24,7 @@ export async function verifyArtifacts(client, opts, desktopPid) {
     return r.result.value;
   }
   try {
+    await findLocalSmokeSocket(client);
     const input={source:path.join(process.env.RUNNER_TEMP,"artifact-smoke.html"),title:"Проверка артефакта",label:"Проверка",icon:"🗂",description:"Тест приложения",capabilities:["theme","db"],
       files:{"index.html":`<!doctype html><html lang="ru"><meta charset="utf-8"><title>Проверка артефакта</title><body>Готово<script>
       document.body.style.background="rgb(55,101,160)";
@@ -47,15 +48,15 @@ export async function verifyArtifacts(client, opts, desktopPid) {
     // Exercise the HTML gallery used by the browser fallback as well as the native desktop gallery.
     await evaluate(`(() => {
       const frame=document.createElement("iframe");
-      frame.id="artifact-fallback-smoke";frame.src="http://127.0.0.1:4520/artifacts.html#theme=light";
+      frame.id="artifact-fallback-smoke";frame.src="http://127.0.0.1:4519/artifacts.html#theme=light";
       frame.style.cssText="position:fixed;inset:0;width:100%;height:100%;z-index:99999";
       document.body.append(frame);
     })()`);
-    try {await verifyStudioGallery(client,temporary.id);}
+    try {await verifyWebGallery(client,temporary.id);}
     finally {await evaluate("document.querySelector('#artifact-fallback-smoke')?.remove()");}
     assert.equal(store.history(temporary.id).length,3);
     await evaluate(`document.querySelector('button[aria-label="Артефакты"]').click()`);
-    await waitFor("Studio gallery",()=>evaluate(`Boolean(document.querySelector('[data-artifact-gallery] .art-card'))`));
+    await waitFor("artifact gallery",()=>evaluate(`Boolean(document.querySelector('[data-artifact-gallery] .art-card'))`));
     await waitFor("static gallery snapshot",()=>evaluate(`Boolean(document.querySelector('.art-cover img[src^="data:image/jpeg"]')) && !document.querySelector('[data-artifact-gallery] iframe,[data-artifact-gallery] webview')`));
     await waitFor("thumbnail contains the JavaScript-rendered background",()=>evaluate(`(() => {
       const img=document.querySelector('article[data-id="${id}"] .art-cover img');
@@ -141,14 +142,14 @@ export async function verifyArtifacts(client, opts, desktopPid) {
     if (process.platform === "win32") {
       await verifyWarmLaunch(readFrame, id, desktopPid, opts);
       writeFileSync(path.join(opts.outDir,"artifact-id.txt"),id);
-      console.log("PASS: gallery, thread right panel, Studio open, isolated page, DB round trip, capability filtering and shortcut installation");
+      console.log("PASS: gallery, thread right panel, MCP open, isolated page, DB round trip, capability filtering and shortcut installation");
     } else {
-      console.log("PASS: gallery, thread right panel, Studio open, isolated page, DB round trip and capability filtering");
+      console.log("PASS: gallery, thread right panel, MCP open, isolated page, DB round trip and capability filtering");
     }
   } catch(error) {
     const state=await evaluate(`({route:location.pathname,dialog:document.querySelector("dialog[open]")?.getAttribute("aria-label"),
       guests:[...document.querySelectorAll("webview,dialog iframe")].map(el=>el.getAttribute("src")?.split("?")[0]),
-      bridge:Boolean(window.desktopBridge?.preview),studioSocket:window.__olyStudio?.ws?.readyState,
+      bridge:Boolean(window.desktopBridge?.preview),
       status:[...document.querySelectorAll('[role="status"]')].map(el=>el.textContent?.slice(0,180)).filter(Boolean)})`).catch(()=>null);
     console.error("Artifact smoke UI",JSON.stringify(state));
     throw error;

@@ -26,7 +26,7 @@ test("published Olympus keeps the shared/day stylesheet and uses Graphite cards 
   const start = theme.css.indexOf(":root.dark");
   assert.ok(start > 0);
   assert.equal(createHash("sha256").update(theme.css.slice(0, start)).digest("hex"),
-    "780134a6b09aefab824f25afff5be72aadfa2e3815742a5430b3a8e85a158798");
+    "8e1b3822d7bce415d1232f4e3ba59b415979c567abd65b9cf3347a245f2a4309");
   assert.equal(theme.name, "Olympus");
   assert.equal(theme.canvas, "#F3EFE6");
   assert.equal(theme.variants.dark.canvas, "#101216");

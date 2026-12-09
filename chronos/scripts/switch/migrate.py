@@ -18,7 +18,7 @@ import time
 from continuity import compare_themes, inventory, verify_files, verify_profile
 
 from switch_data import (Conflict, agent_edit, agent_files, atomic, check_path, check_unowned,
-                         copy_verified, digest, files, migration, relocate_studio_state, require)
+                         copy_verified, digest, files, migration, require)
 from windows_processes import (SERVICES, check_tunnels, close_desktop, cold_database_files, desktop_processes, launch,
                                legacy_services, listeners, stop_legacy, wait_for_backend, wait_for_services)
 
@@ -35,9 +35,9 @@ CHRONOS = LOCAL / "Programs/chronos/Chronos.exe"
 STARTUP = APPDATA / "Microsoft/Windows/Start Menu/Programs/Startup"
 MARKER = CONTROL / "use-t3-data"
 ACTIVE = CONTROL / "switch-transaction.json"
-STORES = ("tasks", "prompts", "olympus-hub", "mcp-manager", "files-service", "studio-service",
-          "integrations-service", "caches/skills-registry.json", "caches/skills-trash", "caches/prompts-trash")
-IMPORT = ("studio-service/data", "files-service/ssh-targets.json", "integrations-service/state.json")
+STORES = ("tasks", "prompts", "olympus-hub", "files-service",
+          "integrations-service", "caches/prompts-trash")
+IMPORT = ("files-service/ssh-targets.json", "integrations-service/state.json")
 LOG = None
 
 
@@ -219,8 +219,6 @@ def switch():
         if old.exists():
             new.parent.mkdir(parents=True, exist_ok=True)
             copy_verified(old, new)
-            if rel == "studio-service/data":
-                relocate_studio_state(old, new)
     for key, raw in doc["agents"]:
         target = Path(raw)
         require(digest(target) == digest(b / "original" / key), "Конфигурация агента изменилась во время перехода.")

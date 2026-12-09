@@ -26,8 +26,8 @@ export async function withSmokeFrame(client, prefix, read) {
   }
 }
 
-export async function verifyStudioGallery(client, id) {
-  await withSmokeFrame(client, "http://127.0.0.1:4520/artifacts.html", async evaluate => {
+export async function verifyWebGallery(client, id) {
+  await withSmokeFrame(client, "http://127.0.0.1:4519/artifacts.html", async evaluate => {
     const card = `document.querySelector('article[data-id="${id}"]')`;
     await waitFor("gallery card",()=>evaluate(card + " !== null"));
     NodeAssert.equal(await evaluate("document.documentElement.style.colorScheme"),"light");

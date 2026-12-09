@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from switch_data import Conflict, check_path, relocate_studio_state, require
+from switch_data import check_path, require
 from continuity import verify_profile
 
 
@@ -68,10 +68,9 @@ def isolate_database(path, work):
         db.execute("UPDATE orchestration_v2_projection_threads SET active_provider_thread_id=NULL, "
                    "payload_json=json_set(payload_json,'$.activeProviderThreadId',NULL,'$.worktreePath',NULL,"
                    "'$.linkedPullRequest',NULL,'$.branchPullRequest',NULL)")
-        for i, (project, previous) in enumerate(db.execute("select project_id, workspace_root from projection_projects").fetchall()):
+        for i, (project,) in enumerate(db.execute("select project_id from projection_projects").fetchall()):
             folder = work / f"project-{i}"
             folder.mkdir(parents=True)
-            copy_project_boards(previous, folder)
             db.execute("UPDATE projection_projects SET workspace_root=?, auto_pull=0, scripts_json='[]' WHERE project_id=?",
                        (str(folder),project))
         require(db.execute("SELECT count(*) FROM scheduled_tasks WHERE enabled").fetchone()[0] == 0,
@@ -81,25 +80,6 @@ def isolate_database(path, work):
                 "An unfinished copied run remains")
         require(all(count(t) == n for t, n in before.items()), "History count changed during isolation")
         return before
-
-
-def copy_project_boards(previous, folder):
-    import ctypes
-    if not previous:
-        return
-    source = Path(previous)
-    if not source.is_absolute() or source.drive.startswith("\\\\") or ctypes.windll.kernel32.GetDriveTypeW(source.anchor) != 3:
-        return
-    boards = source / ".excalidraw"
-    try:
-        check_path(boards)
-    except Conflict:
-        return
-    if boards.is_dir():
-        for entry in boards.glob("*.excalidraw"):
-            check_path(entry)
-            (folder / ".excalidraw").mkdir(exist_ok=True)
-            shutil.copyfile(entry, folder / ".excalidraw" / entry.name)
 
 
 def copy_live_storage(source, dest):
@@ -158,22 +138,11 @@ def prepare_rehearsal(snapshot, electron):
     (target/"client-settings.json").write_text(json.dumps(presentation), encoding="utf8")
 
     t3 = Path.home()/".t3"
-    for rel, dst in (("tasks","tasks"),("prompts","prompts"),
-                     ("caches/t3-customizations/studio-service/data","studio-service/data")):
+    for rel, dst in (("tasks","tasks"),("prompts","prompts")):
         source, dest = t3 / rel, root/"run"/dst
         if source.is_dir():
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copytree(source,dest)
-            if dst == "studio-service/data":
-                relocate_studio_state(source, dest, copied_paths_only=True)
-    skills = Path.home()/".agents/skills"
-    for folder in skills.iterdir() if skills.is_dir() else ():
-        entry = folder/"SKILL.md"
-        if entry.is_file():
-            dest = root/"user/.agents/skills"/folder.name
-            dest.mkdir(parents=True)
-            shutil.copyfile(entry,dest/"SKILL.md")
-
     fixture = root / "fixture"
     profile = fixture / "source-profile"
     profile.mkdir(parents=True)
@@ -227,7 +196,7 @@ def start_package(snapshot, executable):
     require(executable.is_file() and (executable.parent/"resources/chronos-services/switch-protocol.json").is_file(),
             "Not a switch-capable package")
     audit_rehearsal(root, executable)
-    for port in (9,28531,29437,24517,24518,24519,24520,24522,24523,24524):
+    for port in (9,28531,29437,24518,24519,24522,24524):
         with socket.socket() as sock:
             require(sock.connect_ex(("127.0.0.1",port)) != 0, "A rehearsal port is occupied")
     env = private_env(root)

@@ -22,16 +22,12 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   --pr-head: var(--font-sans);
   --pr-tracking: 0;
   --pr-case: none;
-  --budget-heading: 600 16px/1.3 var(--font-sans);
-  --budget-spacing: 0;
-  --budget-case: none;
 }
 
 /* Dark Olympus smoothing & minimum weight guard for light text on dark backgrounds. */
 :root[data-theme-id^="olympus"].dark {
   -webkit-font-smoothing: auto !important;
   --ps-size: 14px;
-  --budget-heading: 600 15px/1.35 var(--font-sans);
 }
 :root[data-theme-id^="olympus"].dark :is(.font-thin, .font-extralight, .font-light) {
   font-weight: 400;
@@ -48,8 +44,6 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   [data-thread-details-card] section h3,
   [data-thread-details-card] section.oly-bg :is(.oly-bg-head h3, .oly-bg-sum, .oly-bg-row, .oly-bg-ghead, .oly-bg-st),
   .oly-stats :is(h3, .big, tr.grp td),
-  .oly-budget-pill,
-  .oly-budget-pop :is(h3, button),
   .oly-ftoast-t,
   .oly-notify-wrap,
   .oly-acct,
@@ -64,11 +58,6 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   .oly-search-heading,
   .oly-prompt-dialog h2,
   .oly-mode-chip,
-  .oly-studio-pop .h b,
-  .oly-studio-dialog > header,
-  .oly-studio-dialog > header .oly-studio-title,
-  .oly-studio-dialog .studio-state,
-  .oly-studio-dialog .studio-state :is(b, button),
   .oly-tk-dialog,
   .oly-tk-navtitle,
   .oly-tk-crumb h2,
@@ -79,12 +68,6 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   .oly-tk-lhead,
   .oly-project-monogram,
   .oly-ik-field input::placeholder,
-  .oly-wp-action,
-  .oly-wp-action b,
-  .oly-wp-pop,
-  .oly-wp-pop h2,
-  .oly-wp-toast,
-  .oly-mcp-pane :is(h2, header button, .oly-mcp-error),
   .oly-pn-zone span,
   .oly-pn-ghost,
   .oly-pn-toast
@@ -107,13 +90,11 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   .oly-tk-md code,
   .oly-tk-opt .id,
   .oly-search-menu kbd,
-  .oly-studio-pop .msg code,
   .oly-ik-meta code,
   .oly-ik-field input,
   .oly-ik-tools code,
   .oly-ps-cmd,
-  .oly-ps-prefix,
-  .oly-skills-msg code
+  .oly-ps-prefix
 ) {
   font-family: var(--font-mono) !important;
 }
@@ -176,16 +157,11 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   .oly-stats tr.grp td,
   .oly-mach-head,
   .oly-or-title,
-  .oly-studio-pop .h b,
-  .oly-studio-dialog > header .oly-studio-title,
-  .oly-studio-dialog .studio-state b,
   .oly-tk-navtitle,
   .oly-tk-crumb h2,
   .oly-tk-colhead,
   .oly-tk-mbox h3,
-  .oly-tk-lhead,
-  .oly-wp-pop h2,
-  .oly-mcp-pane h2
+  .oly-tk-lhead
 ) {
   text-transform: none;
   letter-spacing: 0.005em;
@@ -197,21 +173,13 @@ export const OLYMPUS_TYPOGRAPHY_CSS = `
   font-size: 12px;
   line-height: 1.35;
 }
-:root[data-theme-id^="olympus"].dark .oly-studio-dialog > header .oly-studio-title,
-:root[data-theme-id^="olympus"].dark .oly-mcp-pane h2 {
-  font-size: 14px;
-  line-height: 1.3;
-}
-:root[data-theme-id^="olympus"].dark .oly-studio-pop .h b,
-:root[data-theme-id^="olympus"].dark .oly-studio-dialog .studio-state b,
 :root[data-theme-id^="olympus"].dark .oly-tk-lhead {
   font-size: 13.5px;
   line-height: 1.3;
 }
 :root[data-theme-id^="olympus"].dark .oly-tk-navtitle,
 :root[data-theme-id^="olympus"].dark .oly-tk-crumb h2,
-:root[data-theme-id^="olympus"].dark .oly-tk-mbox h3,
-:root[data-theme-id^="olympus"].dark .oly-wp-pop h2 {
+:root[data-theme-id^="olympus"].dark .oly-tk-mbox h3 {
   font-size: 16px;
   line-height: 1.3;
 }

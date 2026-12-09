@@ -123,21 +123,20 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
   const globalState = await client.probe("checkGlobals", { expected: Object.keys(globals) });
   assert.ok(globalState.ok, globalState.missing.map(name => "Olympus " + globals[name] + " / " + name).join("\n"));
   await focus("[data-settings-section='/settings/providers']");
-  for (const selector of ["[data-oly-ik-nav] button", "[data-oly-mcp-nav] button", "[data-oly-ps-nav-button]"]) {
+  for (const selector of ["[data-oly-ik-nav] button", "[data-oly-ps-nav-button]"]) {
     await press("ArrowDown", 40);
     await wait({ selector: selector + ":focus" });
   }
   await press("ArrowUp", 38);
-  await wait({ selector: "[data-oly-mcp-nav] button:focus" });
+  await wait({ selector: "[data-oly-ik-nav] button:focus" });
 
   await press("Enter", 13);
-  await wait({ allSelectors: [".oly-mcp-pane iframe", ".oly-mcp-crumb"] });
+  await wait({ selector: ".oly-ik-panel" });
 
   // Select each injected panel through the native search, including consecutive results on the same route.
   const settingsSearch = "nav[data-workspace-area=settings-nav] input[role=combobox]";
   for (const [name, result, pane, navButton] of [
     ["API-ключи", "olympus-api-keys", ".oly-ik-panel", "[data-oly-ik-nav] button"],
-    ["Серверы MCP", "olympus-mcp", ".oly-mcp-pane", "[data-oly-mcp-nav] button"],
     ["Шаблоны промптов", "olympus-prompts", ".oly-ps-pane", "[data-oly-ps-nav-button]"],
   ]) {
     await focus(settingsSearch);
@@ -145,22 +144,11 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
     await wait({ selector: `#settings-search-result-${result}[aria-selected=true]` });
     await press("Enter", 13);
     await wait({ allSelectors: [pane, `${navButton}[aria-current=page]`] });
-    if (result === "olympus-mcp") {
-      await wait({ selector: ".oly-mcp-pane iframe" });
-      await focus(settingsSearch);
-      // Reproduce a late subframe load after the user has started another search.
-      const keptFocus = await client.send("Runtime.evaluate", {
-        expression: `document.querySelector(".oly-mcp-pane iframe").dispatchEvent(new Event("load"));
-          document.activeElement === document.querySelector(${JSON.stringify(settingsSearch)})`,
-        returnByValue: true,
-      });
-      assert.equal(keptFocus.result.value, true, "loading the MCP frame must preserve search focus");
-    }
   }
 
   await act({ type: "navigate", to: "/" });
   const closed = await client.send("Runtime.evaluate", {
-    expression: "![globalThis.__olyIntegrations, globalThis.__olyMcpManager, globalThis.__olyPromptsSettings].some(Boolean)",
+    expression: "![globalThis.__olyIntegrations, globalThis.__olyPromptsSettings].some(Boolean)",
     returnByValue: true,
   });
   assert.equal(closed.result.value, true, "closing settings releases the Olympus modules");
@@ -178,7 +166,7 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
     await act({ type: "navigate", to: "/" });
     await wait({ selector: "button[aria-label='День / ночь']" });
     await scheme(dark);
-    for (const id of ["home", "settings-appearance", "usage", "tasks", "studio"]) {
+    for (const id of ["home", "settings-appearance", "usage", "tasks"]) {
       const screen = checks.screens.find((s) => s.id === id);
       client.clearEvents();
       for (const step of screen.setup || []) await act(step);

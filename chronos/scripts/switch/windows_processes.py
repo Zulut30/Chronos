@@ -14,12 +14,9 @@ import psutil
 from switch_data import Conflict, require
 
 SERVICES = {
-    4517: ("skills-manager", "t3-skills-manager.vbs"),
     4518: ("tasks-service", "t3-tasks-service.vbs"),
     4519: ("files-service", "t3-files-service.vbs"),
-    4520: ("studio-service", "t3-studio.vbs"),
     4522: ("integrations-service", "t3-integrations.vbs"),
-    4523: ("mcp-manager", "t3-mcp-manager.vbs"),
     4524: ("olympus-hub", "t3-olympus-hub.vbs"),
 }
 

@@ -67,7 +67,7 @@ const MODE_INSTRUCTIONS = {
  'bug-hunter':'используй скилл oly-bug-hunter: проведи визуальный, технический и UX-аудит, собери доказательства файл:строка и выдай отчёт P0–P2 без правки кода до подтверждения',
  'design-plan':'используй скилл oly-design-planner: спроектируй UX-флоу и палитру, покажи интерактивный бренд-кит через html_preview/html_render и сгенерируй UI-мокапы через image_gen на модели codex/gpt-6.2-sol, не меняя рабочий код приложения'
 };
-const API = 'http://127.0.0.1:4517/api/prompts';
+const API = 'http://127.0.0.1:4518/api/prompts';
 function node(tag, className, text) {
  const el=document.createElement(tag);
  if(className) el.className=className;

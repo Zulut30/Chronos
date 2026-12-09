@@ -117,7 +117,6 @@
 | 15-lang-icons.js | 0 | — | — |
 | 17-servers.js | 5 | — | — |
 | 20-speed.js | 39 | <code>combobox-item</code>, <code>combobox-item-content</code>, <code>composer-host</code>, <code>data-composer-shortcut</code>, <code>data-effort-level</code>, <code>data-model-picker-effort</code>, <code>data-model-picker-option-menu</code>, <code>data-slot</code>, <code>data-user-message-bubble</code>, <code>dialog-popup</code>, <code>dialog-title</code>, <code>scroll-area-viewport</code> | <code>data-armed</code> |
-| 22-budget.js | 5 | <code>composer-host</code>, <code>data-composer-shortcut</code>, <code>data-slot</code> | <code>data-oly-ik-nav</code> |
 | 24-thread-details.js | 6 | <code>data-slot</code>, <code>data-thread-details-card</code>, <code>menu-popup</code>, <code>tooltip-popup</code> | — |
 | 25-bg-tasks.js | 15 | <code>data-thread-details-card</code>, <code>data-workspace-focus-key</code> | <code>data-oly-bg-act</code>, <code>data-since</code> |
 | 26-notifications.js | 14 | <code>composer-host</code>, <code>data-sidebar</code>, <code>data-slot</code>, <code>data-workspace-area</code>, <code>sidebar-container</code>, <code>sidebar-content</code>, <code>sidebar-footer</code>, <code>sidebar-gap</code>, <code>sidebar-inset</code>, <code>sidebar-menu-item</code>, <code>sidebar-trigger</code>, <code>sidebar-wrapper</code> | — |
@@ -126,15 +125,12 @@
 | 40-files.js | 41 | <code>data-context-menu</code>, <code>data-context-menu-chevron</code>, <code>data-file-breadcrumbs</code>, <code>data-file-crumb</code>, <code>data-level</code>, <code>data-right-panel-tab-list</code>, <code>data-surface-subheader</code>, <code>data-title</code> | <code>data-oly-dl</code> |
 | 50-machines.js | 19 | <code>command-item</code>, <code>data-composer-command-drawer</code>, <code>data-slot</code>, <code>data-user-message-bubble</code> | <code>data-machine-index</code> |
 | 55-composer.js | 21 | <code>composer-host</code>, <code>data-composer-command-drawer</code>, <code>data-composer-drawer-layer</code>, <code>data-slot</code>, <code>data-testid</code>, <code>data-user-message-bubble</code> | <code>data-oly-display</code>, <code>data-oly-mode-chip</code>, <code>data-oly-mode-source</code> |
-| 60-studio.js | 40 | <code>composer-host</code>, <code>data-active-tab</code>, <code>data-right-panel-tab-list</code>, <code>data-slot</code>, <code>data-surface-launcher-keys</code>, <code>menu-item</code>, <code>menu-popup</code>, <code>sidebar</code> | <code>data-board</code>, <code>data-hub</code>, <code>data-new</code>, <code>data-oly-skills</code>, <code>data-oly-studio</code>, <code>data-oly-studio-launch</code>, <code>data-oly-studio-mi</code>, <code>data-oly-studio-overlay</code>, <code>data-site</code>, <code>data-sites</code> |
 | 70-openrouter.js | 24 | <code>command-item</code>, <code>data-composer-command-drawer</code>, <code>data-composer-drawer-layer</code>, <code>data-composer-item-id</code>, <code>data-slot</code>, <code>data-testid</code>, <code>data-user-message-bubble</code> | <code>data-oly-or-logo</code>, <code>data-oly-or-orig</code> |
 | 80-integrations.js | 29 | <code>data-settings-section</code>, <code>data-slot</code>, <code>data-workspace-area</code>, <code>sidebar-menu-button</code> | <code>data-oly-ik-act</code>, <code>data-oly-ik-crumb</code>, <code>data-oly-ik-input</code>, <code>data-oly-ik-nav</code> |
 | 87-ru-fixes.js | 5 | <code>data-user-message-bubble</code> | <code>data-changed-files-header</code> |
 | 88-rich-markdown.chat.js | 0 | — | — |
 | 88-rich-text.js | 31 | <code>data-message-id</code>, <code>data-message-role</code>, <code>data-sidebar-row</code>, <code>data-thread-item</code>, <code>data-timeline-row-id</code> | <code>data-oly-rich</code> |
-| 90-mcp-manager.js | 15 | <code>data-active</code>, <code>data-app-modal</code>, <code>data-settings-section</code>, <code>data-workspace-area</code> | <code>data-oly-mcp-nav</code> |
 | 91-prompts-settings.js | 20 | <code>data-active</code>, <code>data-app-modal</code>, <code>data-settings-section</code>, <code>data-workspace-area</code> | <code>data-oly-mcp-nav</code>, <code>data-oly-prompts-nav</code>, <code>data-oly-ps-nav-button</code> |
-| 92-studio-shell.js | 2 | — | — |
 | 93-chat-panels.js | 39 | <code>data-active-tab</code>, <code>data-context-menu</code>, <code>data-right-panel-tab-list</code>, <code>data-right-panel-tabbar</code>, <code>data-side-chat-pane</code>, <code>data-sidebar-row</code>, <code>data-slot</code>, <code>data-thread-context-drop</code>, <code>data-thread-item</code>, <code>data-workspace-area</code>, <code>sidebar</code>, <code>sidebar-inset</code> | <code>data-a</code>, <code>data-oly-pm</code>, <code>data-oly-promote</code>, <code>data-oly-split</code>, <code>data-oly-tabctl</code>, <code>data-oly-zones</code> |
 | extras.js | 14 | <code>data-message-id</code>, <code>data-slot</code>, <code>data-workspace-area</code>, <code>sidebar</code>, <code>sidebar-inner</code> | <code>data-oly-skills</code> |
 
@@ -169,10 +165,6 @@
 **20-speed.js**
 
 <code>.chat-markdown,[data-user-message-bubble],pre,code,.composer-tiptap,[contenteditable="true"],textarea,input,select,.xterm</code>, <code>.flex-1</code>, <code>.ms-auto</code>, <code>.oly-dl-speed</code>, <code>.oly-pick-speed</code>, <code>.oly-plan</code>, <code>.oly-speed</code>, <code>.oly-stats</code>, <code>.oly-stats-reset</code>, <code>.oly-stats-reset[data-armed=true]</code>, <code>.sr-only</code>, <code>:scope&gt;div</code>, <code>:scope&gt;div&gt;dt</code>, <code>[aria-label]</code>, <code>[data-effort-level]</code>, <code>[data-model-picker-effort]</code>, <code>[data-model-picker-option-menu]</code>, <code>[data-slot=combobox-item-content] .truncate</code>, <code>[data-slot=combobox-item]</code>, <code>[data-slot=composer-host]</code>, <code>[data-slot=scroll-area-viewport]</code>, <code>[role=dialog][data-slot=dialog-popup]</code>, <code>[role=menuitemradio]</code>, <code>[role=radio]</code>, <code>[role=radiogroup]</code>, <code>[role=radiogroup] [role=radio]</code>, <code>button[data-composer-shortcut~="composer.effort"]</code>, <code>dd</code>, <code>dl</code>, <code>dt</code>, <code>h2[data-slot=dialog-title]</code>, <code>label</code>
-
-**22-budget.js**
-
-<code>.chat-markdown,pre,code,.xterm,[contenteditable=true],.oly-budget-pop,.oly-notify-wrap</code>, <code>.oly-plan,button[data-composer-shortcut~="composer.effort"]</code>, <code>.oly-speed</code>, <code>[data-oly-ik-nav]</code>, <code>[data-slot=composer-host]</code>
 
 **24-thread-details.js**
 
@@ -216,10 +208,6 @@
 
 <code>.chat-markdown,[data-user-message-bubble]</code>, <code>.chat-markdown,[data-user-message-bubble],.oly-search-menu,.oly-prompt-dialog,.xterm</code>, <code>.user-message-markdown</code>, <code>.user-message-markdown p</code>, <code>:not(br,strong,b,em,i,del,s,u,mark,code,kbd,sub,sup)</code>, <code>[data-composer-command-drawer]</code>, <code>[data-composer-drawer-layer]</code>, <code>[data-oly-display]</code>, <code>[data-oly-mode-chip]</code>, <code>[data-oly-mode-source]</code>, <code>[data-slot=composer-host]</code>, <code>[data-testid="composer-editor"],.composer-tiptap</code>, <code>[data-user-message-bubble]</code>, <code>button</code>, <code>button:not([hidden])</code>, <code>code,kbd</code>
 
-**60-studio.js**
-
-<code>.group</code>, <code>.oly-studio-pop</code>, <code>.oly-studio-toast</code>, <code>[data-active-tab]</code>, <code>[data-board]</code>, <code>[data-hub]</code>, <code>[data-new]</code>, <code>[data-oly-skills]</code>, <code>[data-oly-studio-launch]</code>, <code>[data-oly-studio-mi]</code>, <code>[data-oly-studio-overlay]</code>, <code>[data-oly-studio]</code>, <code>[data-right-panel-tab-list]</code>, <code>[data-site]</code>, <code>[data-sites]</code>, <code>[data-slot=composer-host] .composer-tiptap</code>, <code>[data-slot=menu-item]</code>, <code>[data-slot=menu-popup]</code>, <code>[data-slot=sidebar] button[aria-label="Usage"],[data-slot=sidebar] button[aria-label="Расход"]</code>, <code>[data-surface-launcher-keys]</code>, <code>button</code>, <code>button:not(:first-of-type)</code>, <code>button[aria-label="Toggle right panel"],button[aria-label="Показать или скрыть правую панель"]</code>, <code>input</code>, <code>li</code>, <code>svg</code>
-
 **70-openrouter.js**
 
 <code>#oly-openrouter-style</code>, <code>.chat-markdown,[data-user-message-bubble],pre,code,.composer-tiptap,[contenteditable="true"],textarea,input,select,.xterm</code>, <code>.oly-or-chip</code>, <code>.oly-or-chips</code>, <code>.oly-or-count</code>, <code>.oly-or-hint</code>, <code>.oly-or-item</code>, <code>.oly-or-item,.oly-or-list</code>, <code>.oly-or-list</code>, <code>.oly-or-title</code>, <code>:scope &gt; [data-oly-or-logo]</code>, <code>:scope &gt; [data-oly-or-orig]</code>, <code>[data-composer-command-drawer]</code>, <code>[data-composer-command-drawer] [data-slot="command-item"],[data-composer-command-drawer] [data-composer-item-id]</code>, <code>[data-composer-drawer-layer]</code>, <code>[data-oly-or-logo]</code>, <code>[data-oly-or-orig]</code>, <code>[data-testid="composer-editor"]</code>
@@ -240,17 +228,9 @@
 
 <code>#oly-rich-text</code>, <code>*</code>, <code>.chat-markdown</code>, <code>.oly-wp-action</code>, <code>.oly-wp-action,.oly-wp-pop,.oly-wp-toast</code>, <code>.oly-wp-pop</code>, <code>.oly-wp-toast</code>, <code>[data-message-role="assistant"]</code>, <code>[data-oly-rich],mark,u</code>, <code>[data-thread-item] [data-sidebar-row][aria-current]:not([aria-current="false"]) .truncate</code>, <code>[data-timeline-row-id],[data-message-id]</code>, <code>[role=status]</code>, <code>[type=button]</code>, <code>[type=submit]</code>, <code>button</code>, <code>button,svg,[aria-hidden="true"],script,style</code>, <code>h1,h2</code>, <code>img</code>, <code>mark</code>, <code>pre,code,[contenteditable="true"],textarea,input</code>, <code>u</code>
 
-**90-mcp-manager.js**
-
-<code>[data-app-modal]</code>, <code>[data-oly-mcp-nav]</code>, <code>[data-oly-mcp-nav] button</code>, <code>[data-settings-section="/settings/providers"]</code>, <code>[data-settings-section]</code>, <code>[data-settings-section][data-active="true"]</code>, <code>button</code>, <code>iframe</code>, <code>li</code>, <code>nav[data-workspace-area=settings-nav]</code>, <code>span</code>, <code>ul</code>
-
 **91-prompts-settings.js**
 
 <code>[aria-label="Поиск в настройках"],[aria-label="Очистить поиск по настройкам"]</code>, <code>[data-app-modal]</code>, <code>[data-oly-mcp-nav]</code>, <code>[data-oly-prompts-nav]</code>, <code>[data-oly-ps-nav-button]</code>, <code>[data-settings-section="/settings/providers"]</code>, <code>[data-settings-section]</code>, <code>[data-settings-section][data-active="true"]</code>, <code>button</code>, <code>button,a,[role=option]</code>, <code>header button:is([aria-label="Закрыть"],[aria-label="Закрыть настройки"],[aria-label="Close settings"],[aria-label="Close"])</code>, <code>li</code>, <code>nav[data-workspace-area="settings-nav"]</code>, <code>span</code>
-
-**92-studio-shell.js**
-
-<code>iframe</code>
 
 **93-chat-panels.js**
 

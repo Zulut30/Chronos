@@ -2,12 +2,11 @@ import { useRouter } from "@tanstack/react-router";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { settingsPanels } from "./settingsPanels";
 
-const [{ selector: apiKeys }, { selector: mcp }, { selector: prompts }] = settingsPanels;
-export const settingsSectionButtons = `[data-settings-section], ${apiKeys}, ${mcp}, ${prompts}`;
+const [{ selector: apiKeys }, { selector: prompts }] = settingsPanels;
+export const settingsSectionButtons = `[data-settings-section], ${apiKeys}, ${prompts}`;
 
 function visiblePanelButton(nav: HTMLElement) {
   const layout = nav.parentElement;
-  if (layout?.classList.contains("oly-mcp-settings-active")) return mcp;
   if (layout?.classList.contains("oly-prompts-active")) return prompts;
   return nav.nextElementSibling?.hasAttribute("data-oly-ik-open") ? apiKeys : null;
 }
@@ -85,7 +84,6 @@ export function useOlympusSettingsNav(ref: RefObject<HTMLElement | null>, active
         event.target instanceof Element && event.target.closest(settingsSectionButtons);
       if (!button) return;
       if (!button.matches(apiKeys)) globalThis.__olyIntegrations?.close();
-      if (!button.matches(mcp)) globalThis.__olyMcpManager?.close();
     }
 
     const syncSelection = () => {
@@ -115,7 +113,6 @@ export function useOlympusSettingsNav(ref: RefObject<HTMLElement | null>, active
     const unsubscribe = router.subscribe("onBeforeLoad", ({ fromLocation, toLocation }) => {
       if (fromLocation?.href === toLocation.href) return;
       globalThis.__olyIntegrations?.close();
-      globalThis.__olyMcpManager?.close();
     });
     syncSelection();
     return () => {

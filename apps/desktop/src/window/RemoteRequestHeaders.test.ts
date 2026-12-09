@@ -69,8 +69,8 @@ describe("RemoteRequestHeaders", () => {
   it("preserves headers for the Olympus service ports on loopback", () => {
     for (const url of [
       "http://127.0.0.1:4518/api/tasks",
-      "http://localhost:4520/api/health",
-      "ws://127.0.0.1:4523/ws",
+      "http://localhost:4518/api/health",
+      "ws://127.0.0.1:4522/ws",
     ]) {
       const headers = stripDesktopOriginHeaders(packagedPolicy, {
         url,

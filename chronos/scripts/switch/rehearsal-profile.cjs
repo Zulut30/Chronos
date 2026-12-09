@@ -38,7 +38,6 @@ app.whenReady().then(async () => {
   summary.preferences = preferences.length;
   summary.plan = preferences.filter(([k]) => k.startsWith("oly-plan-v2:")).length;
   summary.aliases = preferences.some(([k]) => k === "oly-machines-aliases");
-  summary.studio = preferences.some(([k]) => k.startsWith("oly-studio-client"));
   fs.writeFileSync(path.join(root,"counts.json"), JSON.stringify(summary), {flag:"wx"});
   app.quit();
 }).catch(() => app.exit(2));

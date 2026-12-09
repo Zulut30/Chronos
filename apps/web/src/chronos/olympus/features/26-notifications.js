@@ -242,5 +242,5 @@ function init(){
  bus.subscribe(frame);globalThis.__olyNotifications={get mode(){return mode},get waiting(){return attention.size}};
  render();bus.onMount(mount);
 }
-if(globalThis.__olyBudgetEvents)init();else addEventListener('oly-budget-wire-ready',init,{once:true});
+if(globalThis.__olyBudgetEvents)init();else addEventListener('oly-thread-events-ready',init,{once:true});
 }catch(e){console.warn('oly notifications',e)}})();

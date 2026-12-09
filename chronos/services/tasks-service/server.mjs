@@ -32,6 +32,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(204, h); return res.end();
     }
     if (m !== 'GET' && req.headers['x-oly'] !== '1') return send(res, 403, { error: 'forbidden' }, req);
+    if (p === '/api/prompts' || p === '/api/prompts/delete') {
+      if (req.headers.origin && !ORIGINS.has(req.headers.origin)) return send(res, 403, {error:'forbidden origin'}, req);
+      try {
+        const { prompts } = await import('./prompts.mjs');
+        const result = await prompts(m, p, m === 'POST' ? await readBody(req) : null);
+        return send(res, 200, result, req);
+      } catch (e) { return send(res, e.status || 400, {error:e.message}, req); }
+    }
     const seg = p.split('/').filter(Boolean).map(decodeURIComponent);
     if (seg[0] !== 'api') return send(res, 404, { error: 'not found' }, req);
 

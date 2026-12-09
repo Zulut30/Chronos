@@ -33,7 +33,7 @@ export async function verifySidebarFooter(client, { verify = true, capture } = {
     const inner = side?.querySelector("[data-slot=sidebar-inner]");
     const footer = inner?.querySelector("[data-slot=sidebar-footer]");
     const rail = side?.querySelector("[data-slot=sidebar-rail]");
-    if (!footer || !rail || !document.querySelector("[data-oly-studio]")) return null;
+    if (!footer || !rail) return null;
     const panel = side.getBoundingClientRect(), bounds = inner.getBoundingClientRect();
     const f = footer.getBoundingClientRect(), railRect = rail.getBoundingClientRect();
     const css = getComputedStyle(inner);
@@ -93,7 +93,7 @@ export async function verifySidebarFooter(client, { verify = true, capture } = {
         if(capture)await capture(id,m.clip);
         if(verify){
           assert.equal(m.theme,"olympus",id);
-          assert.ok(m.buttons.length>=8,id+" expected the full set of sidebar footer actions");
+          assert.ok(m.buttons.length>=7,id+" expected the full set of sidebar footer actions");
           assert.ok(m.stripeWidth>0 && m.stripeWidth<30 && /100%|right/u.test(m.stripePosition),id+" missing edge ornament");
           assert.ok(Math.abs(m.stripRight-m.right)<=2,id+" ornament is not at the sidebar edge");
           assert.deepEqual(outside,[],id+" buttons outside sidebar");
