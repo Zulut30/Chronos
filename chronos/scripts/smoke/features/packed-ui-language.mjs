@@ -53,6 +53,14 @@ export async function verifyPackedLanguage(archive) {
     }), "Settings must load the immutable panels on demand in " + locale);
   }
   const missing = new Set(messageIds);
+  const scopeMessages = Object.entries(en).filter(([, tree]) =>
+    Array.isArray(tree) && tree[0]?.c?.[0]?.c === "Applying settings for");
+  assert.equal(scopeMessages.length, 4, "Expected the project, device and checkout scope combinations");
+  const scopeHashes = new Set(scopeMessages.map(([id]) => id));
+  for (const [id] of scopeMessages) {
+    assert.deepEqual(shipped[id], ru[id], "Missing translated scope menus for " + id);
+    assert.equal(shipped[id][1].c[0].c, "на", id + " device preposition");
+  }
   for (const id of messageIds) {
     assert.ok(Object.hasOwn(en, id), "Missing English message " + id);
     assert.doesNotMatch(JSON.stringify(en[id]), /\p{Script=Cyrillic}/u, id);
@@ -66,14 +74,16 @@ export async function verifyPackedLanguage(archive) {
   for (const [, bytes] of byPath(name => name.endsWith(".js") && !Object.hasOwn(imports, name) &&
       !locales.test(name) && !/\/assets\/(?:chronos-english|olympus)-/.test(name))) {
     const js = bytes.toString().replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    for (const match of js.matchAll(/\b_hash:\s*["'`]([\da-f]{16})["'`]/gu)) scopeHashes.delete(match[1]);
     for (const id of missing) {
       const message = en[id];
       const present = typeof message === "string" ? js.includes(message) :
         ['"', "'", "`"].some(q => js.includes("$_hash:" + q + id + q + ",$_tree:" + JSON.stringify(message).replaceAll('"', q)));
       if (present) missing.delete(id);
     }
-    if (!missing.size) break;
+    if (!missing.size && !scopeHashes.size) break;
   }
   assert.deepEqual([...missing].map(id => en[id]), [], "missing fallbacks in the selected English renderer");
+  assert.deepEqual([...scopeHashes], [], "scope menus use obsolete message IDs in the shipped renderer");
   console.log("Verified both languages for " + messageIds.length + " Chronos GT messages in the package");
 }
