@@ -1,3 +1,4 @@
+import stylesheet from "~/index.css?inline";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {

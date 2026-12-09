@@ -70,7 +70,7 @@ export const fixture = (respond?: (r: MockRequest) => unknown) => {
   };
   const tracker = make.pipe(
     Effect.provideService(IssueTrackerHost, {
-      credentials: { get: () => Effect.succeedSome("key:token") },
+      credentials: { get: () => Effect.succeedSome({ token: "key:token", fields: {} }) },
     }),
     Effect.provideService(
       HttpClient.HttpClient,

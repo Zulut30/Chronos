@@ -122,6 +122,7 @@ effectIt.layer(NodeServices.layer)("readClaudeResetCreditBlock", (it) => {
   it.effect("reads nothing from keychain logins or failed requests", () =>
     Effect.gen(function* () {
       const { configDir } = yield* writeLogin;
+      const refuseRequests = HttpClient.make(() => Effect.die("must not send a request"));
       const darwin = yield* ClaudeResetCredits.readClaudeResetCreditBlock(configDir, "2.1.0").pipe(
         Effect.provideService(HostProcess.Platform, "darwin"),
         Effect.provideService(HttpClient.HttpClient, refuseRequests),

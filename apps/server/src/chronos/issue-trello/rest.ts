@@ -31,7 +31,7 @@ export const makeRest = Effect.gen(function* () {
     schema: Schema.Decoder<A>,
     options: Options = {},
   ): Effect.fn.Return<A, IssueTrackerError> {
-    const secret = options.token ?? Option.getOrUndefined(yield* host.credentials.get(kind));
+    const secret = options.token ?? Option.getOrUndefined(yield* host.credentials.get(kind))?.token;
     const pair = /^([A-Za-z0-9_-]+):([A-Za-z0-9._~+/=-]+)$/.exec(secret ?? "");
     if (!pair)
       return yield* failure(operation, "Укажите API key и token Trello.", "unauthenticated");

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { vi, describe, expect, it } from "vite-plus/test";
 import { mFallback, type Msg } from "gt-react";
 
 import {

@@ -66,16 +66,6 @@ jobs:
         with:
           install-args: --filter=@t3tools/contracts... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/shared... --filter=@t3tools/scripts... --filter=@t3tools/oxlint-plugin-t3code...
 
-      - name: Generate the updated client catalogs
-        run: |
-          (cd apps/web && vp run i18n:generate)
-          (cd apps/mobile && ../web/node_modules/.bin/gt generate)
-          git diff --binary -- apps/web/src/i18n/translations apps/mobile/src/i18n/translations > "$RUNNER_TEMP/gt-catalogs.patch"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: gt-catalogs
-          path: ${{ runner.temp }}/gt-catalogs.patch
-
       - name: Exercise the Windows differential updater
         run: node --test chronos/scripts/delivery/*.test.mjs
 

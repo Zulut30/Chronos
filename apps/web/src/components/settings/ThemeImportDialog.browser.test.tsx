@@ -1,9 +1,11 @@
+import { StrictMode } from "react";
+import { type OpenVsxThemeExtension } from "../../openVsxThemes";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { render } from "../../../test/render";
+import { act, render } from "../../../test/render";
 import { __resetClientSettingsPersistenceForTests } from "../../hooks/useSettings";
-import {
+import { installCustomTheme, parseThemeFile, THEME_FILE_VERSION,
   CUSTOM_THEMES_STORAGE_KEY,
   getCustomThemes,
   invalidateCustomThemes,
@@ -192,27 +194,16 @@ it("sizes an oversized theme file just under 1 MB as 1.00 MB", async () => {
 it.each([
   ["de", "Die Datei ist 1.00 MB groß. Das Größenlimit für den Import von Designs beträgt 512 KB."],
   ["ru", "Размер файла — 1.00 MB. Ограничение для импорта тем — 512 KB."],
-])("names an oversized file in a batch import in %s", async (locale, expected) => {
+] as const)("names an oversized file in a batch import in %s", async (locale, expected) => {
   using _themes = isolateThemes();
-  const translations = await getTranslationsSnapshot(locale);
-  // Mirrors the runtime: `m()` reads the active locale once its catalog is loaded.
-  setActiveLocale(locale);
-  using _locale = {
-    [Symbol.dispose]() {
-      setActiveLocale("en");
-      // GTProvider leaves its locale in a cookie; this sets it back to English.
-      initializeI18n(() => {});
-    },
-  };
   await using _screen = await render(
-    <GTProvider locale={locale} translations={translations}>
-      <ThemeImportDialog
-        open
-        onOpenChange={() => {}}
-        onImported={() => true}
-        onImportedMany={() => {}}
-      />
-    </GTProvider>,
+    <ThemeImportDialog
+      open
+      onOpenChange={() => {}}
+      onImported={() => true}
+      onImportedMany={() => {}}
+    />,
+    { locale },
   );
   const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
   await userEvent.upload(input, [

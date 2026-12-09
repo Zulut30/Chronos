@@ -228,11 +228,24 @@ export const readClaudeResetCreditBlock = Effect.fn("readClaudeResetCreditBlock"
   Effect.orElseSucceed(() => undefined),
 );
 
+export const readClaudeResetCredits = Effect.fn("readClaudeResetCredits")(function* (
+  configDir: string,
+  version: string,
+) {
+  const block = yield* readClaudeResetCreditBlock(configDir, version);
+  return claudeResetCreditsToContract(block, DateTime.toEpochMillis(yield* DateTime.now));
+});
+
 export const readClaudeProfile = (accountConfigPath: string) =>
   readJson(Config, accountConfigPath).pipe(Effect.orElseSucceed(() => undefined));
 
 export const readClaudeOauthAccount = (accountConfigPath: string) =>
   readClaudeProfile(accountConfigPath).pipe(Effect.map((config) => config?.oauthAccount));
+
+export const readClaudeOrganizationId = (accountConfigPath: string) =>
+  readClaudeOauthAccount(accountConfigPath).pipe(
+    Effect.map((account) => account?.organizationUuid?.trim() || undefined),
+  );
 
 export const claudeAccountConfigPath = Effect.fn("claudeAccountConfigPath")(function* (
   configDir: string | undefined,

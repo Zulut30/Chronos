@@ -13781,5 +13781,14 @@
   "5a6ecd53c23f1ef1": [["address"], " · paired directly"],
   "d26940b4c84bc412": "Could not pair directly",
   "cf60d69dc03bf548": "This route changed or was removed while pairing.",
-  "20102b1884591f73": "No agents yet"
+  "20102b1884591f73": "No agents yet",
+  "fd5afc2ebc994060": "Claude Code could not retrieve subscription limits. Try /usage in this account later.",
+  "ee8dfb88b2190da5": "Run one missed occurrence on next startup",
+  "1e4e5defc7c19469": "If the environment was offline at the scheduled time, run the task once when it starts.",
+  "9cca3054224a1637": "Run one missed occurrence on next startup",
+  "87846c5910d14aa7": "If the environment was offline at the scheduled time, run the task once when it starts.",
+  "66b87c703a8cd62e": "Skipped: the app was closed",
+  "e05a4476e173a8ae": "Antigravity did not report a reset time. Retry when your subscription quota renews.",
+  "e81f9d56570952d8": "Continue after reset",
+  "2ad87b89a63c188b": "Antigravity subscription quota reached"
 }

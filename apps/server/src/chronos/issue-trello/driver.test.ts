@@ -48,7 +48,7 @@ describe("Trello REST tracker", () => {
     Effect.gen(function* () {
       const fake = fixture();
       const api = yield* fake.tracker;
-      expect(yield* api.probeCredential("another:secret")).toEqual({
+      expect(yield* api.probeCredential({ token: "another:secret", fields: {} })).toEqual({
         account: "jane",
         scopes: [{ key: board, name: "Acme / Roadmap" }],
       });
@@ -59,7 +59,7 @@ describe("Trello REST tracker", () => {
             !r.url.href.includes("secret"),
         ),
       ).toBe(true);
-      expect(yield* api.probeCredential("no-pair").pipe(Effect.flip)).toMatchObject({
+      expect(yield* api.probeCredential({ token: "no-pair", fields: {} }).pipe(Effect.flip)).toMatchObject({
         reason: "unauthenticated",
       });
       expect(fake.requests).toHaveLength(2);
@@ -178,7 +178,7 @@ describe("Trello REST tracker", () => {
           () => new Response("private text", { status: 429, headers: { "retry-after": "12" } }),
         );
         const api = yield* fake.tracker;
-        const limited = yield* api.probeCredential("demo:never-log").pipe(Effect.flip);
+        const limited = yield* api.probeCredential({ token: "demo:never-log", fields: {} }).pipe(Effect.flip);
         expect(limited).toMatchObject({ reason: "rate-limited", retryAt: now + 12000 });
         expect(JSON.stringify(limited)).not.toContain("never-log");
         expect(fake.requests).toHaveLength(1);

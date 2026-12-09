@@ -402,7 +402,7 @@ export function priceUsageWithCacheSavings(
   });
   // chronos(olympus): server-syNn-CpO.mjs N14
   if (record.provider === "openrouter" && override === undefined) {
-    return reported === null ? unsplit(0, "unpriced") : unsplit(reported, "providerReported");
+    return reported === null ? unsplit(0, "unpriced", 0) : unsplit(reported, "providerReported", 0);
   }
   const rate = override ?? recordRate(table, record);
   if (rate === null) {

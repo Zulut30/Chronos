@@ -6,14 +6,6 @@ import type {
   OrchestrationV2ThreadShellPatch,
 } from "@t3tools/contracts";
 import { threadIndex, upsertIndexedThread } from "../chronos/threadPositions.ts";
-import * as Schema from "effect/Schema";
-
-const sameThreadShell = Schema.toEquivalence(OrchestrationV2ThreadShell);
-const sameProjectShell = Schema.toEquivalence(OrchestrationProjectShell);
-const sameLinks = Schema.toEquivalence(Schema.UndefinedOr(Schema.Array(ThreadPullRequestLink)));
-const sameRepositoryIdentity = Schema.toEquivalence(
-  Schema.UndefinedOr(Schema.NullOr(RepositoryIdentity)),
-);
 import { sameData } from "./sameData.ts";
 
 export function sameThreadPullRequests(

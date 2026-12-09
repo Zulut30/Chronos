@@ -9,7 +9,7 @@ import {
   threadContextReference,
 } from "../lib/composerContextRecords";
 import { threadContextRecord } from "@t3tools/shared/composerContextReferences";
-import {
+import { prepareRevertedMessageAttachments, timelineHasEphemeralPreviewUrls,
   planComposerTurn,
   deriveAvailableRevertTurnCounts,
   deriveThreadPendingBackgroundTasks,
@@ -49,7 +49,7 @@ import { environmentThreadDetails } from "../state/threads";
 import { runMemoryTrim } from "../chronos/perf/memoryTrim";
 
 import type { Thread } from "../types";
-import { useComposerDraftStore } from "../composerDraftStore";
+import { DraftId, hydrateImagesFromPersisted, useComposerDraftStore } from "../composerDraftStore";
 import { makeThreadFixture, makeThreadProjectionFixture } from "../test-fixtures";
 import {
   getAntigravitySendBlockReason,
