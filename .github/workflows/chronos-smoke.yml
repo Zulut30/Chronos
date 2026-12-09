@@ -480,6 +480,17 @@ jobs:
             console.log("BSD ps idle-unload check passed (" + lines.length + " processes parsed)");
           '
 
+          xcrun clang -Wall -Wextra -Werror chronos/scripts/smoke/macos-process-cpu.c -o "$RUNNER_TEMP/chronos-process-cpu"
+          python3 - <<'PY'
+          import os, subprocess, sys
+          helper = os.path.join(os.environ["RUNNER_TEMP"], "chronos-process-cpu")
+          def total():
+              return float(subprocess.check_output([helper, str(os.getpid())]).split()[1])
+          before = total()
+          subprocess.run([sys.executable, "-c", "import time\nstart = time.process_time()\nwhile time.process_time() - start < 0.15: pass"], check=True)
+          assert total() - before >= 0.14, "missing CPU time from a reaped descendant"
+          PY
+
           echo "CHRONOS_APP=$app" >> "$GITHUB_ENV"
           echo "CHRONOS_EXE=$exe" >> "$GITHUB_ENV"
 

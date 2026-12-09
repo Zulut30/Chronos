@@ -66,22 +66,38 @@ export async function check({ client, opts, viewport }) {
     // The pinned smoke CLI can have an update. Its provider action occupies the same
     // sidebar button as the idle desktop tooltip. Isolate that state on the disposable install.
     if (!opts.launch || opts.profile !== "clean" || !opts.requireProvider) return readUpdateTooltip(locale);
-    const codex = '[data-slot=settings-row] [role=switch][aria-label*="Codex" i]';
-    const checked = () => evaluate(`document.querySelector(${JSON.stringify(codex)})?.getAttribute("aria-checked")`);
+    const switches = '[data-slot=settings-row]:has(button[aria-pressed]) [role=switch]';
+    const checked = selector => evaluate(`document.querySelector(${JSON.stringify(selector)})?.getAttribute("aria-checked")`);
     await route("/settings/providers");
-    await until("Codex enablement switch", async () => ["true", "false"].includes(await checked()));
-    const enabled = await checked() === "true";
+    await until("Codex instance switch", async () => ["true", "false"].includes(await checked(switches + '[aria-label*="Codex" i]')));
+    const enabled = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(switches)}))
+      .filter(el => el.getAttribute("aria-checked") === "true" && !el.disabled &&
+        (el.closest("[data-slot=settings-row]").querySelector("code, [aria-haspopup=dialog]") || /Codex/i.test(el.ariaLabel)))
+      .map(el => el.ariaLabel)`);
+    const changed = [];
+    async function waitForState(selector, value) {
+      await until(selector + " checked=" + value, async () => {
+        if (await evaluate("window.__TSR_ROUTER__?.state.location.pathname") !== "/settings/providers") await route("/settings/providers");
+        return await checked(selector) === value;
+      });
+    }
     try {
-      if (enabled) await click(codex);
+      for (const label of enabled) {
+        const selector = switches + "[aria-label=" + JSON.stringify(label) + "]";
+        await click(selector);
+        changed.push(selector);
+        await waitForState(selector, "false");
+      }
       await route("/");
       return await readUpdateTooltip(locale);
     } finally {
-      if (enabled) {
-        // The workspace can return home when its last provider is disabled.
-        // Read the saved off state after reopening Settings, then restore it.
+      if (changed.length) {
         await route("/settings/providers");
-        await click(codex + '[aria-checked=false]');
-        await until("Codex restored in the smoke profile", async () => await checked() === "true");
+        for (const selector of changed.reverse()) {
+          if (await checked(selector) === "true") continue;
+          await click(selector + '[aria-checked=false]');
+          await waitForState(selector, "true");
+        }
       }
       await route("/");
     }
@@ -99,6 +115,10 @@ export async function check({ client, opts, viewport }) {
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, label: button.getAttribute("aria-label") };
       })()`);
       return point;
+    }).catch(async error => {
+      const buttons = await evaluate(`Array.from(document.querySelectorAll('[data-slot=sidebar-footer] button[aria-label]'),
+        button => button.getAttribute("aria-label"))`);
+      throw Error(error.message + " Footer controls: " + JSON.stringify(buttons), { cause: error });
     });
     assert.ok(point.label.includes(title) && point.label.includes(detail), point.label);
     await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y });

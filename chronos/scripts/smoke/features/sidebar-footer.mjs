@@ -41,10 +41,12 @@ export async function verifySidebarFooter(client, { verify = true, capture } = {
     const layer = css.backgroundRepeat.split(",").findIndex(v => v.trim() === "repeat-y" || v.trim() === "no-repeat repeat");
     const stripeWidth = parseFloat(css.backgroundSize.split(",")[layer]);
     const right = bounds.right - parseFloat(css.borderRightWidth);
+    const pressureNotice = footer.querySelector('[class~="group/host-pressure"]');
     const buttons = [...footer.querySelectorAll("button")].filter(b => b.checkVisibility() && b.getClientRects().length)
       .map(b => {
         const r = b.getBoundingClientRect();
-        return { label: b.getAttribute("aria-label") || b.title || b.innerText, left:r.left, right:r.right, top:r.top, bottom:r.bottom };
+        return { label: b.getAttribute("aria-label") || b.title || b.innerText, pressureNotice: Boolean(pressureNotice?.contains(b)),
+          left:r.left, right:r.right, top:r.top, bottom:r.bottom };
       });
     return { dark:document.documentElement.classList.contains("dark"), theme:document.documentElement.dataset.themeId,
       width:panel.width, left:panel.left, right:panel.right, top:panel.top, bottom:panel.bottom,
@@ -93,7 +95,7 @@ export async function verifySidebarFooter(client, { verify = true, capture } = {
         if(capture)await capture(id,m.clip);
         if(verify){
           assert.equal(m.theme,"olympus",id);
-          assert.ok(m.buttons.length>=8,id+" expected the full set of sidebar footer actions");
+          assert.ok(m.buttons.filter(b => !b.pressureNotice).length>=8,id+" expected the full set of sidebar footer actions");
           assert.ok(m.stripeWidth>0 && m.stripeWidth<30 && /100%|right/u.test(m.stripePosition),id+" missing edge ornament");
           assert.ok(Math.abs(m.stripRight-m.right)<=2,id+" ornament is not at the sidebar edge");
           assert.deepEqual(outside,[],id+" buttons outside sidebar");
@@ -110,7 +112,10 @@ export async function verifySidebarFooter(client, { verify = true, capture } = {
       if (Math.abs(defaultWidth - minimum) < 1) await checkWidth("medium", Math.round((minimum + wide) / 2));
       const layouts = results.slice(start);
       assert.ok(new Set(layouts.map(m => Math.round(m.width))).size >= 3, "Expected three distinct sidebar widths");
-      if (verify) assert.equal(new Set(layouts.map(m=>m.buttons.length)).size,1,"A footer action disappeared at a narrower width");
+      if (verify) {
+        const counts = layouts.map(m => m.buttons.filter(b => !b.pressureNotice).length);
+        assert.equal(new Set(counts).size,1,"A footer action disappeared at a narrower width: " + JSON.stringify(layouts));
+      }
     }
   } finally { await resize(originalWidth); await scheme(initial.dark); }
   return results;
