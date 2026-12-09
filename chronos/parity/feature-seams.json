@@ -179,7 +179,7 @@
     ]
   },
   "26-notifications.js": {
-    "sha256": "625024839facbce83471af1af2c6c61ab33282384a90733fe9ffc8b221e2b9d7",
+    "sha256": "fa8f59c5a1261e4737cf1a53aebba8d54bca3de986f2288faf308013f750ab1e",
     "attributes": [
       "data-mode",
       "data-oly-notify-menu",
@@ -649,7 +649,7 @@
     ]
   },
   "91-prompts-settings.js": {
-    "sha256": "4d41c2d8fd4de7b8518989297bf6d7f663720f037f7d4f14e24ead1d7625c862",
+    "sha256": "3bf3941bed3624da4aef539af76272ae80d447891b46ad5836e4673bf642abe7",
     "attributes": [
       "aria-current",
       "aria-hidden",
@@ -671,6 +671,7 @@
     "selectors": [
       "[aria-label=\"Поиск в настройках\"],[aria-label=\"Очистить поиск по настройкам\"]",
       "[data-app-modal]",
+      "[data-oly-ik-nav]",
       "[data-oly-prompts-nav]",
       "[data-oly-ps-nav-button]",
       "[data-settings-section=\"/settings/providers\"]",

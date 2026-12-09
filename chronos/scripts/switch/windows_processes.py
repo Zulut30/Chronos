@@ -136,7 +136,7 @@ def wait_for_services(exe):
                         "Сервис после переключения запущен сторонним процессом.")
             return
         time.sleep(1)
-    raise Conflict("Chronos не занял все семь портов. Доступен откат.")
+    raise Conflict("Chronos не занял все четыре порта. Доступен откат.")
 
 
 def wait_for_backend(desktop, userdata, previous_schema):

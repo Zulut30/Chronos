@@ -60,7 +60,24 @@ test('four hosted HTTP modules and OpenRouter stdio', async () => {
           assert.ok((await get('/api/projects')).some(p=>p.id==='example'));
           assert.ok((await get('/api/prompts')).prompts.length);
           assert.ok(fs.existsSync(path.join(data,'prompts','.initialized')));
+          const modifyPrompt = (suffix, body) => fetch(base+'/api/prompts'+suffix, {
+            method:'POST', headers:{'x-oly':'1','content-type':'application/json'}, body:JSON.stringify(body),
+          });
+          const prompt = {name:'fixture',title:'Fixture',body:'First version',revision:null};
+          const saved = await modifyPrompt('',prompt);
+          assert.equal(saved.status,200);
+          const {revision} = await saved.json();
+          assert.equal((await modifyPrompt('',{...prompt,body:'Stale write'})).status,409);
+          assert.equal((await get('/api/prompts')).prompts.find(p=>p.name===prompt.name).body,prompt.body);
+          assert.equal((await modifyPrompt('/delete',{name:prompt.name,revision})).status,200);
+          const trash = path.join(data,'caches','prompts-trash');
+          const trashed = fs.readdirSync(trash).find(name=>name.startsWith('fixture-'));
+          assert.ok(trashed);
+          assert.ok(fs.readFileSync(path.join(trash,trashed),'utf8').endsWith(prompt.body));
         }else if(variable==='FILES'){
+          const gallery = await fetch(base+'/artifacts.html');
+          assert.equal(gallery.status,200);
+          assert.match(await gallery.text(),/artifacts\.js/);
           const r=await fetch(base+'/save?name=fixture.txt',{method:'POST',headers:{'x-oly':'1'},body:'fixture'});
           assert.equal(r.status,200);assert.equal(fs.readFileSync(path.join(downloads,'fixture.txt'),'utf8'),'fixture');
         }else if(variable==='INTEGRATIONS'){
@@ -82,9 +99,9 @@ test('four hosted HTTP modules and OpenRouter stdio', async () => {
         }else{
           const tokens=JSON.parse(fs.readFileSync(path.join(data,'olympus-hub','credentials.json')));
           const endpoint = 'oly-web';
-            const r=await fetch(base+'/mcp/'+endpoint,{method:'POST',headers:{Authorization:'Bearer '+tokens[endpoint],'Content-Type':'application/json'},
+          const r=await fetch(base+'/mcp/'+endpoint,{method:'POST',headers:{Authorization:'Bearer '+tokens[endpoint],'Content-Type':'application/json'},
               body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})});
-            assert.equal(r.status,200);const {tools}=(await r.json()).result;assert.ok(tools.length);assert.ok(tools.some(t=>t.name));
+          assert.equal(r.status,200);const {tools}=(await r.json()).result;assert.ok(tools.length);assert.ok(tools.some(t=>t.name));
         }
       }finally{if(proc.exitCode===null)proc.kill();await exited;}
     }

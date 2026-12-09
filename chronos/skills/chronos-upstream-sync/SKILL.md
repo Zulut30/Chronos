@@ -64,7 +64,7 @@ git merge --no-ff "$target_sha" -m "feat(sync): merge upstream T3 <tag> into Chr
 
 Проходи **каждый пункт** после завершения merge:
 
-- [ ] **CORS сервисов Olympus:** проверь `apps/desktop/src/window/RemoteRequestHeaders.ts` и `apps/desktop/src/chronos/services/ServiceOrigins.ts` — новая политика заголовков не должна вырезать `Origin: t3code://app` для loopback-портов сервисов `4517–4524`.
+- [ ] **CORS сервисов Olympus:** проверь `apps/desktop/src/window/RemoteRequestHeaders.ts` и `apps/desktop/src/chronos/services/ServiceOrigins.ts` — новая политика заголовков не должна вырезать `Origin: t3code://app` для loopback-портов сервисов `4518, 4519, 4522, 4524`.
 - [ ] **Привилегии схем:** в `apps/desktop/src/app/DesktopClerk.ts` и `ElectronProtocol.ts` после регистрации `chronos://` мостом Clerk должна синхронно вызываться `restoreDesktopSchemePrivileges()` (`apps/desktop/src/chronos/ChronosSchemes.ts`) до `ready`, иначе `t3code://` теряет `fetch` (падают терминал и `.wasm`).
 - [ ] **Идентичность и упаковка:** на месте `io.github.zulut30.chronos`, профиль `%APPDATA%\Chronos` / `CHRONOS_HOME`, `chronos://`, внутренний origin `t3code://app`, публичные параметры Clerk/relay (`.env.example`), отсутствие `installer.nsh`, упаковка `chronos/services` (`scripts/build-desktop-artifact.ts`), WSL-архив через `chronosUpstreamVersion()`.
 - [ ] **GT-каталоги и перевод:** апстрим мог перенести строки из JS-литералов в `apps/web/src/i18n/translations/{en,ru}.json`, тихо подменив формулировки Olympus. Проверь работу хука `olympusCatalog()` (`apps/web/src/chronos/olympus/l10n/catalog.ts`) поверх `DICT` Olympus и `chronos/l10n/gt-additions.json`; просмотри лог сборки `[olympus-l10n]`.

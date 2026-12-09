@@ -1,4 +1,4 @@
-// The desktop supplies its bundled Studio module only to its own backend.
+// The desktop supplies its bundled artifact module only to its own backend.
 import { pathToFileURL } from "node:url";
 import { OrchestratorMcpFailure } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
@@ -48,7 +48,7 @@ export const artifactHandlers = Access.toLayer(artifactToolkit, {
           : await selected.run(input ?? {}, {threadId:thread.threadId,environmentId:scope.environmentId,allowFile:limits.runtimeMode === "full-access"});
         return {result,quickstart:studio.quickstart};
       },
-      catch: error => new OrchestratorMcpFailure({code:"invalid_request",message:error instanceof Error ? error.message : "Ошибка Студии"}),
+      catch: error => new OrchestratorMcpFailure({code:"invalid_request",message:error instanceof Error ? error.message : "Ошибка обработки артефакта"}),
     });
   })),
 });

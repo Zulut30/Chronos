@@ -418,7 +418,7 @@ function navItem(nav) {
 function mount() {
   const nav = document.querySelector(navSelector);
   if (!nav) return;
-  const anchor = nav.querySelector('[data-settings-section="/settings/providers"]')?.closest('li');
+  const anchor = nav.querySelector('[data-oly-ik-nav]') || nav.querySelector('[data-settings-section="/settings/providers"]')?.closest('li');
   if (!anchor) return;
   let wrap = nav.querySelector('[data-oly-prompts-nav]');
   if (wrap && !wrap.querySelector('[data-oly-ps-nav-button]')) { wrap.remove(); wrap = null; }

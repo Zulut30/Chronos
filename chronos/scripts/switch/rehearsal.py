@@ -143,6 +143,14 @@ def prepare_rehearsal(snapshot, electron):
         if source.is_dir():
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copytree(source,dest)
+    skills = Path.home()/".agents/skills"
+    for folder in skills.iterdir() if skills.is_dir() else ():
+        entry = folder/"SKILL.md"
+        if entry.is_file():
+            dest = root/"user/.agents/skills"/folder.name
+            dest.mkdir(parents=True)
+            shutil.copyfile(entry,dest/"SKILL.md")
+
     fixture = root / "fixture"
     profile = fixture / "source-profile"
     profile.mkdir(parents=True)

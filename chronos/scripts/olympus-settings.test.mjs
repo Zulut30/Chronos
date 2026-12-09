@@ -102,7 +102,7 @@ test("native preferences round-trip in Olympus formats and keep panel layout dat
   assert.equal(store.getItem(keys.modelFilter), '"speech"');
   assert.equal(modelFilter(store.getItem(keys.modelFilter)), "speech");
   assert.equal(modelFilter("bad JSON"), null);
-  for (const [key, value] of [[keys.taskMode, "plan"], [keys.taskBoard, "0"], [keys.taskWorktree, "1"], [keys.taskAutostart, "0"]]) {
+  for (const [key, value] of [[keys.taskMode, "plan"], [keys.taskWorktree, "1"], [keys.taskAutostart, "0"]]) {
     writePreference(store, key, value);
     assert.equal(store.getItem(key), value);
   }
