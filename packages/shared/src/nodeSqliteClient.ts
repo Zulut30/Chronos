@@ -258,8 +258,7 @@ parentPort.on("message", (request) => {
     const statement = prepare(sql, cached);
     operation = "execute";
     statement.setReadBigInts(safeIntegers);
-    // chronos: iteration also executes rowless writes; only raw callers need SQLite's change summary.
-    if (!raw || statement.columns().length > 0) {
+    if (statement.columns().length > 0) {
       statement.setReturnArrays(values);
       let rows = [];
       let bytes = 0;
@@ -287,8 +286,10 @@ parentPort.on("message", (request) => {
       if (pendingBatch) Atomics.wait(received, 0, 0);
       parentPort.postMessage({ id, rows });
     } else {
+      // A discarded result is read as BigInt: see the same line in the in-process client.
+      if (!raw) statement.setReadBigInts(true);
       const result = statement.run(...params);
-      parentPort.postMessage({ id, rows: result });
+      parentPort.postMessage({ id, rows: raw ? result : [] });
     }
   } catch (error) {
     // A step that throws leaves its statement active; an active write blocks every later COMMIT.
