@@ -78,8 +78,9 @@ const threadMetadataDependencies = [
 ];
 
 const OrchestratorCapabilitiesTool = Tool.make("orchestrator_capabilities", {
+  // chronos: one catalog lookup serves the entire batch.
   description:
-    "List providers, models, options, and runtime modes for `delegate_task`. Short list. `search` finds others. Any catalog model works.",
+    "List providers, models, options and runtime modes before the first delegate. Reuse for siblings. Short list; search finds other catalog models.",
   parameters: OrchestratorMcpCapabilitiesInput,
   success: OrchestratorMcpCapabilitiesResult,
   failure: OrchestratorMcpFailure,
@@ -92,8 +93,9 @@ const OrchestratorCapabilitiesTool = Tool.make("orchestrator_capabilities", {
   .annotate(Tool.Idempotent, true);
 
 const DelegateTaskTool = Tool.make("delegate_task", {
+  // chronos: callers can fan out with independent async calls in one message.
   description:
-    "Start one child agent with only `task`. No parent history. Separate checkout or PR per child: `isolation:'worktree'`. Keep `taskId` for `task_status` and `task_cancel`. No secrets in `task`.",
+    "Start one child with only `task`. Include scope, committed base, acceptance check and expected report. Keep secrets out. Launch independent async calls together, one worktree per writer. Reuse a clientRequestId only to retry the same launch. Keep taskId for cancellation; follow next.",
   parameters: OrchestratorMcpDelegateTaskInput,
   success: OrchestratorMcpDelegateTaskResult,
   failure: OrchestratorMcpFailure,

@@ -2201,6 +2201,11 @@ const make = Effect.gen(function* () {
     const result = {
       taskId: task.id,
       childThreadId: task.childThreadId,
+      // chronos: use the child's current binding; its reported commit identifies the patch.
+      ...(childControls.thread.branch ? { branch: childControls.thread.branch } : {}),
+      ...(childControls.thread.worktreePath
+        ? { worktreePath: childControls.thread.worktreePath }
+        : {}),
       link: formatThreadLink(
         { environmentId: scope.environmentId, threadId: task.childThreadId },
         childControls.thread.title,
@@ -2398,6 +2403,10 @@ const make = Effect.gen(function* () {
     return {
       taskId: task.id,
       childThreadId: null,
+      // chronos: linked task completion wakes the caller through the same delivery mechanism.
+      ...(!terminal && task.completionDelivery?.state !== "disposed"
+        ? { next: ORCHESTRATOR_MCP_RUNNING_TASK_NEXT }
+        : {}),
       ...(task.remoteChild === undefined
         ? {}
         : {

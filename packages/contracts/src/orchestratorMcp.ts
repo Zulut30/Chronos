@@ -221,6 +221,9 @@ export const OrchestratorMcpDelegateTaskResult = Schema.Struct({
   taskId: NodeId,
   /** Null for a task that runs in a linked environment; see `remoteChild`. */
   childThreadId: Schema.NullOr(ThreadId),
+  // chronos: older peers and linked tasks may have no local checkout metadata.
+  branch: Schema.optional(GitRefName),
+  worktreePath: Schema.optional(TrimmedNonEmptyString),
   /** The linked environment and thread a remote task runs as. */
   remoteChild: Schema.optional(
     Schema.Struct({ environmentId: EnvironmentId, threadId: ThreadId, label: Schema.String }),

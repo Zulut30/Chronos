@@ -219,6 +219,8 @@ const McpToolUseCallsExpect = Schema.Struct({
   calls: Schema.optional(Schema.Array(McpToolUseExpectedCall)),
   /** Each entry matches a different call, and no call matches two entries; tool names are exact. */
   distinctCalls: Schema.optional(Schema.Array(McpToolUseCall)),
+  // chronos: each group needs distinct successful calls in a single, later model message.
+  callSteps: Schema.optional(Schema.Array(Schema.Array(McpToolUseCall))),
   minCalls: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
   maxCalls: Schema.optional(Schema.Record(Schema.String, Schema.Number)),
 });
@@ -253,6 +255,8 @@ const McpToolUseExpect = Schema.Struct({
   shellMustNot: Schema.optional(Schema.Array(Schema.String)),
   /** Regexes that some shell command must match, each. */
   shellMust: Schema.optional(Schema.Array(Schema.String)),
+  // chronos: each sequence follows successful shell commands across model steps.
+  shellSequences: Schema.optional(Schema.Array(Schema.Array(Schema.String))),
   /** Case-sensitive regexes on the agent's visible text. */
   textMust: Schema.optional(Schema.Array(Schema.String)),
   textMustNot: Schema.optional(Schema.Array(Schema.String)),
@@ -2610,6 +2614,43 @@ export const gradeSample = (
           calls.map((request) => ({ request, brief: "" })),
         ),
     );
+  }
+  // chronos: call order within a single model response gives no happens-before guarantee.
+  if (expect.callSteps !== undefined) {
+    const groups = expect.callSteps.map((group) =>
+      group.map(({ tool, args }) => ({ tool, input: args ?? {} })),
+    );
+    const steps = Map.groupBy(
+      calls.filter((call) => call.failed === false),
+      (call) => call.step,
+    );
+    let next = 0;
+    for (const step of steps.values()) {
+      const expected = groups[next];
+      if (expected !== undefined && matchesEach(expected, step)) next++;
+    }
+    add("callSteps", next === groups.length);
+  }
+  for (const sequence of expect.shellSequences ?? []) {
+    const steps = Map.groupBy(
+      calls.filter((call) => call.tool === "Bash" && call.failed === false),
+      (call) => call.step,
+    );
+    const patterns = sequence.map((pattern) => new RegExp(pattern));
+    let progress = 0;
+    for (const group of steps.values()) {
+      const advance = (call: (typeof group)[number]) => {
+        let next = progress;
+        if (isRecord(call.input) && typeof call.input.command === "string") {
+          for (const command of call.input.command.split(/&&|;|\n/)) {
+            if (patterns[next]?.test(command.trim())) next++;
+          }
+        }
+        return next;
+      };
+      progress = Math.max(...group.map(advance));
+    }
+    add(`shellSequence ${sequence.join(" > ")}`, progress === patterns.length);
   }
   if (expect.anyOf !== undefined) {
     const passes = (alternative: (typeof expect.anyOf)[number]) =>
