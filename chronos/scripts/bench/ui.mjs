@@ -534,7 +534,7 @@ async function benchmark() {
           below125ms: gaps.filter((t) => t < 125).length,
         }
       : null;
-    let tooltipVerified;
+    let tooltipVerified, dropVerified;
     if (rows === 1000) {
       const selector = '[data-thread-item$="' + targets[1] + '"] [data-sidebar-row]';
       await page("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
@@ -551,6 +551,24 @@ async function benchmark() {
           popup.getClientRects().length && popup.textContent.includes(${JSON.stringify("Bench " + targets[1])}))
       `), 6000);
       tooltipVerified = true;
+      if (mode === "desktop" && await evaluate("Boolean(globalThis.__olyPanels)")) {
+        await evaluate(`(async () => {
+          const row = document.querySelector(${JSON.stringify(selector)});
+          const dataTransfer = new DataTransfer();
+          const drag = type => new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer });
+          row.dispatchEvent(drag("dragstart"));
+          await new Promise(requestAnimationFrame);
+          const zone = document.querySelector('[data-oly-zones] [data-act="tab"]');
+          if (!zone) throw Error("No side-panel drop target for revealed row");
+          zone.dispatchEvent(drag("drop"));
+          row.dispatchEvent(drag("dragend"));
+        })()`);
+        await wait("revealed row opened beside the main thread", () => evaluate(`
+          Boolean(document.querySelector(${JSON.stringify('[data-side-chat-pane="' + targets[1] + '"]')})) &&
+          globalThis.__olyPanels.lastDrop?.via === "html5"
+        `));
+        dropVerified = true;
+      }
     }
     const result = {
       mode,
@@ -566,6 +584,7 @@ async function benchmark() {
       cadence,
       concurrentApproval,
       tooltipVerified,
+      dropVerified,
       documentDragScans,
       rendererCount: pids.length,
       rendererRssMiB: rss / 1048576,
