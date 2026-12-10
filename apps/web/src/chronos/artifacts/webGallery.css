@@ -1,0 +1,13 @@
+.chronos-web-gallery[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(72rem, 95vw);
+  height: min(50rem, 90vh);
+  margin: auto;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.chronos-web-gallery::backdrop { background: #0006; }
+.chronos-web-gallery > button { align-self: flex-end; padding: .5rem 1rem; }
+.chronos-web-gallery > iframe { flex: 1; width: 100%; border: 0; }

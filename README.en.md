@@ -77,12 +77,12 @@ The Electron app works with Claude Code, Codex, Cursor, OpenCode, Antigravity, O
 
 - Choose from five response modes, including planning. Chronos remembers the mode for each thread.
 - The model picker shows the selected account’s email and plan. OpenRouter has its own provider entry, logo, and models. Its spending appears on the statistics page.
-- Track generation speed in tokens per second, token usage, and provider budgets and limits. Chronos sends budget and limit notifications. The details card shows limits and related threads. Background tasks have their own details view.
+- Track generation speed in tokens per second, token usage, and provider limits. The details card shows limits and related threads. Background tasks have their own details view.
 - In the message composer, use `@` for context, `#` for tasks, `!` for search, `$` for skills, `/` for commands. A selected reference appears as a chip in the message.
 
-### Tasks, studio, and chat panels
+### Tasks and chat panels
 
-Each project has a task board with Kanban and list views, due dates, filters, and links to chats. The studio includes Excalidraw boards and WordPress Playground. You can send a board to a chat as an image. Open any chat in the right panel to work with two chats side by side.
+Each project has a task board with Kanban and list views, due dates, filters, and links to chats. Open any chat in the right panel to work with two chats side by side.
 
 ### Files and environments
 
@@ -90,10 +90,10 @@ Upload files and folders from any environment and give machines aliases. Languag
 
 ### Settings and local services
 
-Settings includes pages for API keys, MCP servers, and prompt templates, along with a skill manager.
+Settings includes pages for API keys and prompt templates.
 
 > [!NOTE]
-> The task board, studio, skill manager, file uploads, API keys page, and MCP manager rely on separate local Olympus Node.js services on `127.0.0.1`. The installer does not yet include them. Without these services, those sections are empty or unavailable. Bundling the services is the next step. Other features run independently of them.
+> Chronos bundles on-demand local services for tasks, prompt templates, files, artifacts, and integrations.
 
 ![Chronos Appearance settings showing themes, with API keys, MCP servers, and prompt templates in the sidebar.](chronos/brand/screenshots/chronos-settings.webp)
 
@@ -134,9 +134,9 @@ You can sign in to a T3 Connect account with a code sent by email. Apple, GitHub
 </details>
 
 <details>
-<summary>Why is the task board or studio empty?</summary>
+<summary>Where is my task board stored?</summary>
 
-Both sections get their data from local Olympus services, which are currently installed separately. [See all features that require these services](#settings-and-local-services).
+Tasks are stored in the Chronos profile’s `tasks` directory. The board reads projects from the active profile database.
 
 </details>
 

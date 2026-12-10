@@ -1,3 +1,4 @@
+import { withLocalSmokeRpc } from "./local-rpc.mjs";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -44,14 +45,7 @@ async function captureSettings(client, out, ready, {executable, updatesOnly = fa
     await client.probe("dismissOnboarding", { readyProvider: true });
     await client.pumpFrames(1, 200);
   }
-  if (sample) {
-    const deadline = Date.now() + 15000;
-    while (!await evaluate("window.__olyStudio?.ws?.readyState === WebSocket.OPEN")) {
-      if (Date.now() > deadline) throw Error("Settings fixture has no open local connection");
-      await client.pumpFrames(1, 100);
-    }
-  }
-  const quotaCases = sample ? await seedQuotaNotices(evaluate) : [];
+  const quotaCases = sample ? await withLocalSmokeRpc(executable, "settings-profile", seedQuotaNotices) : [];
   // Resolve CSS colors in Chromium, including oklch and alpha. Store no input values.
   function inspect(root) {
     const canvas = document.createElement("canvas");
@@ -181,13 +175,11 @@ async function captureSettings(client, out, ready, {executable, updatesOnly = fa
       await wait("[data-oly-ik-nav] button");
       for (const [id, button, panel, loaded] of [
         ["api-keys", "[data-oly-ik-nav] button", ".oly-ik-panel", "[data-oly-ik-input]"],
-        ["mcp", "[data-oly-mcp-nav] button", ".oly-mcp-pane", ".oly-mcp-pane iframe"],
         ["prompts", "[data-oly-ps-nav-button]", ".oly-ps-pane", ".oly-ps-pane [data-slot=settings-group]"],
       ]) {
         await act({ type: "click", selector: button });
         await wait(loaded);
-        const guest = id === "mcp" ? {selector: loaded, prefix: "http://127.0.0.1:4523/", ready: "#search"} : null;
-        await capture(id, panel, null, guest);
+        await capture(id, panel);
         if (id === "api-keys") await capture("api-focus", panel, "[data-oly-ik-input]");
         if (id === "prompts") {
           await act({ type: "click", text: "Новый шаблон", selector: ".oly-ps-pane button" });
@@ -226,8 +218,8 @@ async function captureSettings(client, out, ready, {executable, updatesOnly = fa
         }
         await act({type:"click",selector:'.art-head button[aria-label="Закрыть"]'});
       } else {
-        await capture("artifacts", guest, null, {selector:guest, prefix:"http://127.0.0.1:4520/artifacts.html", ready:"#search"});
-        await act({type:"closeOlympus",global:"__olyStudioShell"});
+        await capture("artifacts", guest, null, {selector:guest, prefix:"http://127.0.0.1:4519/artifacts.html", ready:"#search"});
+        await client.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Escape",code:"Escape"});
       }
     }
   }

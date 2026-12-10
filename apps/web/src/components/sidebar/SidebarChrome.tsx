@@ -278,7 +278,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
-          {/* chronos: open the artifact gallery through the Studio panel. */}
+          {/* chronos: open the artifact gallery from the sidebar. */}
           <SidebarUtilityItem icon={<PanelsTopLeftIcon />} label={getArtifactWords().library} onClick={() => void openArtifactGallery()} />
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem

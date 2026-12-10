@@ -5,7 +5,6 @@
     "marker": "\"data-active\": isActive",
     "modules": [
       "80-integrations.js",
-      "90-mcp-manager.js",
       "91-prompts-settings.js"
     ]
   },
@@ -15,7 +14,6 @@
     "marker": "data-active-tab",
     "modules": [
       "40-files.js",
-      "60-studio.js",
       "93-chat-panels.js"
     ]
   },
@@ -24,7 +22,6 @@
     "owner": "apps/web/src/components/AppRouteModal.tsx",
     "marker": "data-app-modal",
     "modules": [
-      "90-mcp-manager.js",
       "91-prompts-settings.js"
     ]
   },
@@ -78,7 +75,6 @@
     "modules": [
       "10-plan-mode.js",
       "20-speed.js",
-      "22-budget.js",
       "30-tasks.js"
     ]
   },
@@ -202,7 +198,6 @@
     "marker": "data-right-panel-tab-list",
     "modules": [
       "40-files.js",
-      "60-studio.js",
       "93-chat-panels.js"
     ]
   },
@@ -220,7 +215,6 @@
     "marker": "data-settings-section",
     "modules": [
       "80-integrations.js",
-      "90-mcp-manager.js",
       "91-prompts-settings.js"
     ]
   },
@@ -259,14 +253,6 @@
     ]
   },
   {
-    "selector": "[data-surface-launcher-keys]",
-    "owner": "apps/web/src/components/RightPanelTabs.tsx",
-    "marker": "data-surface-launcher-keys",
-    "modules": [
-      "60-studio.js"
-    ]
-  },
-  {
     "selector": "[data-surface-subheader]",
     "owner": "apps/web/src/components/diffs/DiffFileTree.tsx",
     "marker": "data-surface-subheader",
@@ -288,9 +274,6 @@
     "owner": "apps/web/src/themePalette.ts",
     "marker": "dataset.themeId =",
     "modules": [
-      "60-studio.js",
-      "90-mcp-manager.js",
-      "92-studio-shell.js",
       "extras.js"
     ]
   },
@@ -340,7 +323,6 @@
     "modules": [
       "26-notifications.js",
       "80-integrations.js",
-      "90-mcp-manager.js",
       "91-prompts-settings.js",
       "93-chat-panels.js",
       "extras.js"
@@ -386,11 +368,9 @@
     "modules": [
       "10-plan-mode.js",
       "20-speed.js",
-      "22-budget.js",
       "26-notifications.js",
       "30-tasks.js",
-      "55-composer.js",
-      "60-studio.js"
+      "55-composer.js"
     ]
   },
   {
@@ -410,20 +390,11 @@
     ]
   },
   {
-    "selector": "[data-slot=\"menu-item\"]",
-    "owner": "apps/web/src/components/ui/menu.tsx",
-    "marker": "data-slot=\"menu-item\"",
-    "modules": [
-      "60-studio.js"
-    ]
-  },
-  {
     "selector": "[data-slot=\"menu-popup\"]",
     "owner": "apps/web/src/components/ui/menu.tsx",
     "marker": "data-slot=\"menu-popup\"",
     "modules": [
-      "24-thread-details.js",
-      "60-studio.js"
+      "24-thread-details.js"
     ]
   },
   {
@@ -448,9 +419,7 @@
     "marker": "data-slot=\"sidebar\"",
     "modules": [
       "30-tasks.js",
-      "60-studio.js",
-      "93-chat-panels.js",
-      "extras.js"
+      "93-chat-panels.js"
     ]
   },
   {
@@ -568,7 +537,6 @@
       "30",
       "50",
       "55",
-      "60",
       "70",
       "87"
     ]
@@ -580,7 +548,7 @@
     "modules": [
       "05",
       "20",
-      "22",
+      "thread-events",
       "50",
       "55",
       "70",
@@ -602,7 +570,6 @@
     "marker": "workspaceAreaProps(\"settings-nav\"",
     "modules": [
       "80",
-      "90",
       "91"
     ],
     "compiled": "settings-nav"
@@ -613,7 +580,6 @@
     "marker": "data-chronos-settings-content=\"\"",
     "modules": [
       "80",
-      "90",
       "91"
     ],
     "compiled": "data-chronos-settings-content"
@@ -703,7 +669,6 @@
     "compiled": "data-chronos-settings-layout",
     "modules": [
       "80",
-      "90",
       "91"
     ]
   },
@@ -714,7 +679,6 @@
     "compiled": "data-chronos-settings-nav",
     "modules": [
       "80",
-      "90",
       "91"
     ]
   },
@@ -725,8 +689,7 @@
     "compiled": "data-chronos-editor",
     "modules": [
       "05",
-      "55",
-      "60"
+      "55"
     ]
   },
   {
@@ -754,7 +717,9 @@
     "owner": "apps/web/src/chronos/olympus/promptModeSelect.tsx",
     "marker": "customElements.define(\"chronos-prompt-mode\"",
     "compiled": "chronos-prompt-mode",
-    "modules": ["91"]
+    "modules": [
+      "91"
+    ]
   },
   {
     "selector": "[data-chronos-model-picker]",

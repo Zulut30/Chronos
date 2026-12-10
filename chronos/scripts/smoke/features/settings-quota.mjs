@@ -2,15 +2,13 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { smokeRpc } from "./local-rpc.mjs";
 
 // Recreate two recorded provider outcomes in the disposable visual-test profile.
 // Creating an empty thread and reading its projection never starts a provider turn.
-export async function seedQuotaNotices(evaluate) {
+export async function seedQuotaNotices(rpc) {
   const home = process.env.CHRONOS_HOME;
   assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
   assert.equal(resolve(home), resolve(process.env.RUNNER_TEMP, "settings-profile"));
-  const rpc = (tag, payload) => evaluate(`(${smokeRpc})(${JSON.stringify(tag)}, ${JSON.stringify(payload)})`);
   const { environment } = await rpc("server.getConfig", {});
   const { projectId } = await rpc("projects.ensureScratch", {});
   const db = new DatabaseSync(join(home, "userdata", "statev2.sqlite"), { open: true });

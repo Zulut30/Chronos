@@ -7,7 +7,7 @@ try {
   for await (const chunk of process.stdin) chunks.push(chunk);
   const {name,input,context} = JSON.parse(Buffer.concat(chunks).toString("utf8"));
   const tool = artifactTools.find(entry => entry.name === name);
-  if (!tool) throw Error("Неизвестное действие Студии");
+  if (!tool) throw Error("Неизвестное действие с артефактом");
   const value = await tool.run(input,context);
   process.stdout.write(JSON.stringify({value}));
 } catch (e) {

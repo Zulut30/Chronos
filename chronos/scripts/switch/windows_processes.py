@@ -14,12 +14,9 @@ import psutil
 from switch_data import Conflict, require
 
 SERVICES = {
-    4517: ("skills-manager", "t3-skills-manager.vbs"),
     4518: ("tasks-service", "t3-tasks-service.vbs"),
     4519: ("files-service", "t3-files-service.vbs"),
-    4520: ("studio-service", "t3-studio.vbs"),
     4522: ("integrations-service", "t3-integrations.vbs"),
-    4523: ("mcp-manager", "t3-mcp-manager.vbs"),
     4524: ("olympus-hub", "t3-olympus-hub.vbs"),
 }
 
@@ -139,7 +136,7 @@ def wait_for_services(exe):
                         "Сервис после переключения запущен сторонним процессом.")
             return
         time.sleep(1)
-    raise Conflict("Chronos не занял все семь портов. Доступен откат.")
+    raise Conflict("Chronos не занял все четыре порта. Доступен откат.")
 
 
 def wait_for_backend(desktop, userdata, previous_schema):

@@ -194,7 +194,7 @@ function init(){
    }
    return null;
  }
- /* Ряд иконок подвала боковой панели (Настройки, Пул-реквесты, Расход, Скиллы, Студия): ul[data-sidebar=menu] в sidebar-footer.
+ /* Ряд иконок подвала боковой панели (Настройки, Пул-реквесты, Расход): ul[data-sidebar=menu] в sidebar-footer.
     Колокольчик встаёт туда последним пунктом с классами соседней нативной кнопки — без отдельной строки (пользователь, 2026-11-18). */
  let item=null;
  function footerRow(){
@@ -242,5 +242,5 @@ function init(){
  bus.subscribe(frame);globalThis.__olyNotifications={get mode(){return mode},get waiting(){return attention.size}};
  render();bus.onMount(mount);
 }
-if(globalThis.__olyBudgetEvents)init();else addEventListener('oly-budget-wire-ready',init,{once:true});
+if(globalThis.__olyBudgetEvents)init();else addEventListener('oly-thread-events-ready',init,{once:true});
 }catch(e){console.warn('oly notifications',e)}})();

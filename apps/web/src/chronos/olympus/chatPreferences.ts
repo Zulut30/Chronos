@@ -6,7 +6,6 @@ export const preferenceKeys = {
   follow: "oly-panels-v1",
   taskMode: "oly-tasks-launch-mode",
   taskWorktree: "oly-tasks-launch-wt",
-  taskBoard: "oly-tasks-launch-board",
   taskAutostart: "oly-tasks-autostart",
   modelFilter: "oly-openrouter-filter",
 } as const;

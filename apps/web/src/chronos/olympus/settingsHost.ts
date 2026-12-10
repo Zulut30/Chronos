@@ -41,8 +41,6 @@ export function openSettingsHost(
   const isMac = window.desktopBridge?.getClientPlatform?.() === "darwin";
   const feedback = new MutationObserver(() => {
     if (isMac) patchMacosIntegrationsCopy(layout);
-    const mcp = layout.querySelector(".oly-mcp-error");
-    if (mcp) mcp.setAttribute("role", mcp.querySelector("button") ? "alert" : "status");
     for (const message of layout.querySelectorAll(
       ".oly-ik-down, .oly-ik-result, .oly-ik-panel [data-slot=settings-row] > p:only-child",
     )) {
@@ -55,18 +53,14 @@ export function openSettingsHost(
   feedback.observe(layout, { childList: true, subtree: true });
   const modules = scope.globalThis;
   globalThis.__olyIntegrations = modules.__olyIntegrations;
-  globalThis.__olyMcpManager = modules.__olyMcpManager;
   globalThis.__olyPromptsSettings = modules.__olyPromptsSettings;
   return () => {
     feedback.disconnect();
     modules.__olyIntegrations?.close();
-    modules.__olyMcpManager?.close();
     lifetime.abort();
     delete layout.dataset.chronosSettings;
     if (globalThis.__olyIntegrations === modules.__olyIntegrations)
       globalThis.__olyIntegrations = undefined;
-    if (globalThis.__olyMcpManager === modules.__olyMcpManager)
-      globalThis.__olyMcpManager = undefined;
     if (globalThis.__olyPromptsSettings === modules.__olyPromptsSettings)
       globalThis.__olyPromptsSettings = undefined;
   };
@@ -77,10 +71,9 @@ export function openSettingsHost(
 function createScope(layout: HTMLElement, signal: AbortSignal) {
   const modules: Pick<
     typeof globalThis,
-    "__olyIntegrations" | "__olyMcpManager" | "__olyPromptsSettings"
+    "__olyIntegrations" | "__olyPromptsSettings"
   > = {
     __olyIntegrations: undefined,
-    __olyMcpManager: undefined,
     __olyPromptsSettings: undefined,
   };
   Object.defineProperty(modules, "__olyPlanUi", {
@@ -130,13 +123,13 @@ function createScope(layout: HTMLElement, signal: AbortSignal) {
       createElement(tag: string) {
         const node = document.createElement(tag);
         if (tag === "style") styles.push(node);
-        if (tag === "iframe" || tag === "button" || tag === "input") {
+        if (tag === "button" || tag === "input") {
           const focus = node.focus.bind(node);
           node.focus = (options) => {
-            // MCP focuses its frame on load and Prompts focuses a control after fetching.
+            // Prompts focuses a control after fetching.
             // Keep typing in the sidebar when a panel finishes loading in the background.
             if (
-              node.closest(".oly-mcp-pane, .oly-ps-pane") &&
+              node.closest(".oly-ps-pane") &&
               document.activeElement?.closest("nav[data-workspace-area=settings-nav] :is([role=combobox], [role=option])")
             ) return;
             focus(options);

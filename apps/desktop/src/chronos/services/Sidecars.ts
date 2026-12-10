@@ -12,12 +12,9 @@ export interface Service {
 }
 
 export const services: Service[] = [
-  { name: "skills-manager", port: 4517, health: "/api/health" },
   { name: "tasks-service", port: 4518, health: "/api/health", identity: "oly-tasks" },
   { name: "files-service", port: 4519, health: "/health", identity: "oly-files" },
-  { name: "studio-service", port: 4520, health: "/api/health", identity: "t3-studio" },
   { name: "integrations-service", port: 4522, health: "/api/health", identity: "oly-integrations" },
-  { name: "mcp-manager", port: 4523, health: "/api/health", identity: "oly-mcp-manager" },
   { name: "olympus-hub", port: 4524, health: "/mcp/oly-web" },
 ];
 
@@ -63,7 +60,7 @@ export function createServiceHost(options: Options & { platform: NodeJS.Platform
   const env = { ...options.env };
   for (const key of Object.keys(env)) {
     const name = options.platform === "win32" ? key.toUpperCase() : key;
-    if (/^OLY_(?:.*_PORT|TASKS_DIR|T3_DB|STUDIO_DATA|PROMPTS_DIR|PROMPTS_TRASH|MCP_TEST_HOME|USAGE_ROOT)$/.test(name)) delete env[key];
+    if (/^OLY_(?:.*_PORT|TASKS_DIR|T3_DB|PROMPTS_DIR|PROMPTS_TRASH|USAGE_ROOT)$/.test(name)) delete env[key];
   }
   const workers = new Map<string, OnExit>();
   let host: NodeChildProcess.ChildProcess | undefined;

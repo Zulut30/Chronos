@@ -16,10 +16,6 @@ export const modules = [
     description: msg("Show tokens per second in the composer and collect statistics by model."),
   },
   {
-    id: "22-budget", title: msg("Budgets and usage limits"),
-    description: msg("Show remaining quotas, reset times and chat cost. Background chat alerts also use this module."),
-  },
-  {
     id: "26-notifications", title: msg("Background chat notifications"),
     description: msg("Show a bell for completed turns, errors, questions and approval requests."),
   },
@@ -101,11 +97,6 @@ export const preferences: readonly Preference[] = [
     id: "taskWorktree", title: msg("New worktree for task chats"),
     description: msg("Preselect a separate working directory the next time you launch a task."),
     defaultOn: false,
-  },
-  {
-    id: "taskBoard", title: msg("Attach the project board to task chats"),
-    description: msg("Preselect an available Excalidraw board the next time you launch a task."),
-    defaultOn: true,
   },
   {
     id: "taskAutostart", title: msg("Start tasks mentioned in chat"),

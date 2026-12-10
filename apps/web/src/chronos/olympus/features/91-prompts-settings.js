@@ -4,7 +4,7 @@ if (globalThis.__olyPromptsSettings) return;
 // settings pages (header with breadcrumbs, settings-group, settings-row, buttons, input-group), so every theme styles
 // it like a native page. Own CSS below only covers the bits T3 has no class for (row hover, !command badge).
 const navSelector = 'nav[data-workspace-area="settings-nav"]';
-const api = 'http://127.0.0.1:4517/api/prompts';
+const api = 'http://127.0.0.1:4518/api/prompts';
 const fallbackModes = {default:'Выполнение', plan:'Планирование', brainstorm:'Мозговой штурм',
   'bug-hunter':'Охотник за багами', 'design-plan':'Планирование дизайна'};
 const empty = {name:'', title:'', description:'', mode:'', body:'', revision:null};
@@ -358,7 +358,6 @@ function cancelEdit(s) {
 function open(b) {
   if (active) { active.pane.focus(); return; }
   const nav = b.closest(navSelector);
-  globalThis.__olyMcpManager?.close();
   globalThis.__olyIntegrations?.close();
   const original = nav.nextElementSibling;
   if (!original) return;
@@ -419,7 +418,7 @@ function navItem(nav) {
 function mount() {
   const nav = document.querySelector(navSelector);
   if (!nav) return;
-  const anchor = nav.querySelector('[data-oly-mcp-nav]') || nav.querySelector('[data-settings-section="/settings/providers"]')?.closest('li');
+  const anchor = nav.querySelector('[data-oly-ik-nav]') || nav.querySelector('[data-settings-section="/settings/providers"]')?.closest('li');
   if (!anchor) return;
   let wrap = nav.querySelector('[data-oly-prompts-nav]');
   if (wrap && !wrap.querySelector('[data-oly-ps-nav-button]')) { wrap.remove(); wrap = null; }

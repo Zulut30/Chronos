@@ -209,10 +209,7 @@ css.textContent=`
 .oly-tk-lseg input{position:absolute;opacity:0;pointer-events:none}
 .oly-tk-lseg label:has(input:checked){background:var(--accent);font-weight:500;box-shadow:inset 0 -2px var(--primary)}
 .oly-tk-lseg label:has(input:focus-visible){outline:2px solid color-mix(in srgb,var(--primary) 70%,transparent);outline-offset:-2px}
-.oly-tk-lboard{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
-.oly-tk-lboard label{display:flex;align-items:center;gap:8px;cursor:pointer}.oly-tk-lboard input{margin:0;accent-color:var(--primary)}
-.oly-tk-lboard select{width:100%}
-.oly-tk-lboard .muted,.oly-tk-lnote{color:var(--muted-foreground);font-size:11.5px;line-height:1.4;margin:0}
+.oly-tk-lnote{color:var(--muted-foreground);font-size:11.5px;line-height:1.4;margin:0}
 .oly-tk-lfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .oly-tk-lfoot .oly-tk-btn{flex:1 1 auto}
 .oly-tk-chats{display:flex;flex-direction:column;gap:4px}
@@ -545,7 +542,7 @@ const isLaunchMode=id=>LAUNCH_MODES.some(m=>m.id===id);
 const modeTitle=id=>(LAUNCH_MODES.find(m=>m.id===id)||LAUNCH_MODES[0]).title;
 function launchModes(){const ui=globalThis.__olyPlanUi;const m=ui&&Array.isArray(ui.modes)?ui.modes:null;
  return LAUNCH_MODES.map(x=>{const u=m&&m.find(y=>y&&y.id===x.id);return u?{id:x.id,title:String(u.title||x.title),description:String(u.description||x.description)}:x})}
-function launchPrefs(){const m=LS('oly-tasks-launch-mode');return{mode:isLaunchMode(m)?m:'default',worktree:LS('oly-tasks-launch-wt')==='1',board:LS('oly-tasks-launch-board')!=='0'}}
+function launchPrefs(){const m=LS('oly-tasks-launch-mode');return{mode:isLaunchMode(m)?m:'default',worktree:LS('oly-tasks-launch-wt')==='1'}}
 function lastChat(t){const l=t&&Array.isArray(t.threads)?t.threads:[];for(let i=l.length-1;i>=0;i--)if(l[i]&&(l[i].threadId||l[i].draftId))return l[i];return null}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function waitFor(fn,ms,step){const t0=Date.now();for(;;){let v=null;try{v=fn()}catch(e){}if(v)return v;if(Date.now()-t0>ms)return null;await sleep(step||80)}}
@@ -631,7 +628,6 @@ function launchText(t,o){const p=projById(t.projectId);const meta=[];
  let s='#'+t.id+' «'+t.title+'»\nПроект: '+(p?p.title+(p.root?' ('+p.root+')':''):t.projectId)+(meta.length?'\n'+meta.join(' · '):'');
  const d=String(t.description||'').trim();if(d)s+='\n\n'+d;
  const open=(t.checklist||[]).filter(c=>!c.done);if(open.length)s+='\n\nНевыполненные пункты чек-листа:\n'+open.map(c=>'- [ ] '+c.text).join('\n');
- if(o.boardPath)s+='\n\nДоска проекта: '+o.boardPath+' (прочитай через MCP t3-studio read_board)';
  s+='\n\nЗадача с доски «Задачи» T3: по ходу оставляй заметки и меняй статус через MCP oly-tasks (get_task / update_task).';
  if(o.marker)s+='\n\n'+o.marker;
  return s}
@@ -673,18 +669,18 @@ async function launchAgent(id,o){
  try{
   closeLaunch();if(B.el)closeBoard();
   const draft=await openProjectDraft(p);
-  if(!draft.ok){const cp=await copyText(launchText(t,{boardPath:o.boardPath,marker:MODE_MARKERS[mode]}));toast(draft.why+(cp?' Задание скопировано в буфер обмена.':''));return}
+  if(!draft.ok){const cp=await copyText(launchText(t,{marker:MODE_MARKERS[mode]}));toast(draft.why+(cp?' Задание скопировано в буфер обмена.':''));return}
   const m=applyMode(mode);const warn=[];if(!m.ok)warn.push(m.why);
   let wt=null;if(o.worktree){wt=await selectWorktree();if(!wt.ok)warn.push('worktree: '+wt.why)}
   if(routeInfo().draftId!==draft.draftId){toast('Черновик закрылся до вставки задания');return}
-  const ins=appendToComposer(launchText(t,{boardPath:o.boardPath,marker:m.marker}));
-  if(!ins){const cp=await copyText(launchText(t,{boardPath:o.boardPath,marker:m.marker||MODE_MARKERS[mode]}));toast('Не удалось вставить задание в редактор'+(cp?' — оно в буфере обмена, вставьте Ctrl+V':''));return}
+  const ins=appendToComposer(launchText(t,{marker:m.marker}));
+  if(!ins){const cp=await copyText(launchText(t,{marker:m.marker||MODE_MARKERS[mode]}));toast('Не удалось вставить задание в редактор'+(cp?' — оно в буфере обмена, вставьте Ctrl+V':''));return}
   const where=o.worktree?(wt&&wt.ok?'в новом worktree':'в папке проекта (worktree не выбран)'):'в папке проекта';
   /* «Запустить сразу» only when nothing else could be sent along or go wrong silently */
   const why=!o.send?null:ins.had?'в черновике проекта уже был ваш текст':!m.ok?'режим не выставлен':o.worktree&&!(wt&&wt.ok)?'worktree не выбран':null;
   const send=o.send&&!why;
   writePending([...readPending().filter(x=>x.draftId!==draft.draftId),{taskId:t.id,draftId:draft.draftId,at:Date.now()}]);
-  const note='Запущен агент: режим «'+modeTitle(mode)+'», '+where+(o.boardPath?', доска '+o.boardPath:'')+'. '+(send?'Задание отправлено.':'Черновик с заданием открыт.');
+  const note='Запущен агент: режим «'+modeTitle(mode)+'», '+where+'. '+(send?'Задание отправлено.':'Черновик с заданием открыт.');
   try{upsert(await api('PATCH','tasks/'+encodeURIComponent(t.id),{...(t.status!=='doing'?{status:'doing'}:{}),note,by:'T3',addThread:{draftId:draft.draftId,mode,worktree:!!(o.worktree&&wt&&wt.ok)}}));refreshCount()}
   catch(e){warn.push('задача не обновлена: '+e.message)}
   if(send){const form=composerEditor()&&composerEditor().closest('[data-chat-composer-form="true"]');
@@ -704,38 +700,22 @@ function openChat(id,index){const t=S.tasks.find(x=>x.id===id);const l=t&&Array.
  else toast('Не знаю, где открыт этот чат')}
 
 /* popover in the detail pane */
-function openLaunch(id){const pr=launchPrefs();B.launch={id,mode:pr.mode,worktree:pr.worktree,board:pr.board,boards:null,boardPath:null};syncDetail(true);loadBoards(id);
+function openLaunch(id){const pr=launchPrefs();B.launch={id,mode:pr.mode,worktree:pr.worktree};syncDetail(true);
  const f=B.el&&B.el.querySelector('.oly-tk-launch input[name=oly-tk-lmode]:checked');if(f)f.focus()}
 function closeLaunch(){if(!B.launch)return;B.launch=null;const d=B.el&&B.el.querySelector('.oly-tk-detail');if(!d)return;const pop=d.querySelector('.oly-tk-launch');if(pop)pop.remove();
  const b=d.querySelector('[data-act=launch]');if(b){b.setAttribute('aria-expanded','false');b.focus()}}
-async function loadBoards(id){const t=S.tasks.find(x=>x.id===id);const p=t&&projById(t.projectId);let boards=[];
- if(p&&p.root){const dir=p.root.replace(/[\\/]+$/,'')+(p.root.includes('\\')?'\\':'/')+'.excalidraw';const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),2500);
-  try{const r=await fetch('http://127.0.0.1:4520/api/boards?dir='+encodeURIComponent(dir),{signal:ctl.signal,cache:'no-store'});const j=await r.json();if(r.ok&&Array.isArray(j.boards))boards=j.boards.filter(b=>b&&typeof b.path==='string')}catch(e){boards=null}finally{clearTimeout(tm)}}
- if(!B.launch||B.launch.id!==id)return;B.launch.boards=boards||[];B.launch.boardsDown=boards===null;
- if(boards&&boards.length&&!boards.some(b=>b.path===B.launch.boardPath))B.launch.boardPath=boards[0].path;
- const box=B.el&&B.el.querySelector('.oly-tk-launch .oly-tk-lboard');if(box){box.innerHTML=boardHtml();bindBoardPick(box)}}
-function boardHtml(){const l=B.launch;if(!l||l.boards==null)return'<p class="muted">Ищу доски проекта…</p>';
- if(!l.boards.length)return'<p class="muted">'+(l.boardsDown?'Студия не запущена — доску прикрепить нельзя.':'В папке .excalidraw проекта досок нет.')+'</p>';
- const name=b=>b.name||String(b.path).split(/[\\/]/).pop();
- return'<label><input type="checkbox" data-l="board"'+(l.board?' checked':'')+'><span>Прикрепить доску проекта'+(l.boards.length===1?' «'+esc(name(l.boards[0]))+'»':'')+'</span></label>'+
-  (l.boards.length>1?'<select data-l="boardpath" aria-label="Доска"'+(l.board?'':' disabled')+'>'+l.boards.map(b=>'<option value="'+esc(b.path)+'"'+(b.path===l.boardPath?' selected':'')+'>'+esc(name(b))+'</option>').join('')+'</select>':'')}
 function launchPopHtml(){const l=B.launch;const modes=launchModes();const cur=modes.find(m=>m.id===l.mode)||modes[0];
  return'<div class="oly-tk-launch" role="dialog" aria-label="Запуск агента"><div class="oly-tk-lhead">'+svg(I.play,'oly-tk-playi')+'<span>Запуск агента</span><span class="sp"></span><button type="button" class="oly-tk-ico sm" data-l="close" title="Закрыть (Esc)" aria-label="Закрыть">'+svg(I.x)+'</button></div>'+
  '<fieldset class="oly-tk-lmodes"><legend>Режим ответа</legend>'+modes.map(m=>'<label class="oly-tk-lopt" title="'+esc(m.description)+'"><input type="radio" name="oly-tk-lmode" value="'+m.id+'"'+(m.id===cur.id?' checked':'')+'><span>'+esc(m.title)+'</span></label>').join('')+
  '<p class="oly-tk-ldesc">'+esc(cur.description)+'</p></fieldset>'+
  '<fieldset class="oly-tk-lseg"><legend>Где работать</legend><div class="oly-tk-lsegs"><label><input type="radio" name="oly-tk-lwt" value="0"'+(l.worktree?'':' checked')+'>В папке проекта</label><label><input type="radio" name="oly-tk-lwt" value="1"'+(l.worktree?' checked':'')+'>В новом worktree</label></div></fieldset>'+
- '<div class="oly-tk-lboard">'+boardHtml()+'</div>'+
  '<p class="oly-tk-lnote">Задача перейдёт в «В работе», в заметки добавится запись о запуске.</p>'+
  '<div class="oly-tk-lfoot"><button type="button" class="oly-tk-btn" data-l="draft">Открыть черновик</button><button type="button" class="oly-tk-btn primary" data-l="send">'+svg(I.play,'oly-tk-playi')+'Запустить сразу</button></div></div>'}
-function bindBoardPick(root){const l=B.launch;if(!l)return;const cb=root.querySelector('[data-l=board]'),sel=root.querySelector('[data-l=boardpath]');
- if(cb)cb.onchange=()=>{l.board=cb.checked;LS('oly-tasks-launch-board',cb.checked?'1':'0');if(sel)sel.disabled=!cb.checked};
- if(sel)sel.onchange=()=>{l.boardPath=sel.value}}
 function bindLaunchPop(d){const pop=d.querySelector('.oly-tk-launch');const l=B.launch;if(!pop||!l)return;
  pop.querySelector('[data-l=close]').onclick=closeLaunch;
  pop.querySelectorAll('input[name=oly-tk-lmode]').forEach(r=>r.onchange=()=>{l.mode=r.value;LS('oly-tasks-launch-mode',r.value);const m=launchModes().find(x=>x.id===r.value);pop.querySelector('.oly-tk-ldesc').textContent=m?m.description:''});
  pop.querySelectorAll('input[name=oly-tk-lwt]').forEach(r=>r.onchange=()=>{l.worktree=r.value==='1';LS('oly-tasks-launch-wt',r.value)});
- bindBoardPick(pop);
- const run=send=>{const bp=l.board&&l.boards&&l.boards.length?(l.boardPath||l.boards[0].path):null;launchAgent(l.id,{mode:l.mode,worktree:l.worktree,boardPath:bp,send})};
+ const run=send=>{launchAgent(l.id,{mode:l.mode,worktree:l.worktree,send})};
  pop.querySelector('[data-l=draft]').onclick=()=>run(false);pop.querySelector('[data-l=send]').onclick=()=>run(true)}
 function chatsBlock(t){const l=Array.isArray(t.threads)?t.threads:[];if(!l.length)return'';
  const rows=l.map((c,i)=>({c,i})).reverse().slice(0,5).map(({c,i})=>'<div class="oly-tk-chat"><span class="m">'+esc(modeTitle(c.mode))+(c.worktree?' · worktree':'')+(c.threadId?'':' · черновик')+'</span><span class="w">'+esc(c.at?new Date(c.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</span><button type="button" class="oly-tk-btn ghost" data-openthread="'+i+'" title="'+(c.threadId?'Перейти к чату':'Открыть черновик')+'">'+svg(I.open)+'Открыть</button></div>').join('');

@@ -5,12 +5,14 @@ import * as NodePath from "node:path";
 
 // Shipped Olympus theme exports (pre-Graphite and chronos.17 Graphite), LF or CRLF.
 const originalHashes = new Set([
+  "7188ea0766773fbb31f86e01c00127c067359aafbe81f23e29af3cad3e117747",
+  "39dac9094a48ed74cb712d34d0c89c05f541a36495293d3f02a375dfe92d158a",
   "9497adb6f56f6d954562b37c5b1e556131aff1de49c092fe837e844f8c026c24",
   "b653fa22e576ae1511ac2a1a580f342c64f61b82aef47b2e384cd10cda127e56",
   "153e278abc5949a4b1bb36cda105a04c70eb8407afc4c4348a45053d9d205afd",
   "82fa80c6e327dee9a646c4bbace32f9d811d866deb7403e1a2fcf574ee7ee1e4",
 ]);
-const originalSizes = new Set([377698, 377563, 379417, 379552]);
+const originalSizes = new Set([378930, 378795, 377698, 377563, 379417, 379552]);
 const maxBytes = 2 * 1024 * 1024;
 const maxFiles = 32;
 

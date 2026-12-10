@@ -1402,7 +1402,8 @@ const CHAT_MARKDOWN_COMPONENTS = {
       renderContextReference,
     } = use(ChatMarkdownRendererContext);
     const text = use(ChatMarkdownTextContext);
-    if (href && artifactId(href) && window.desktopBridge) {
+    // chronos: reopen saved artifact links in the active client, including older links.
+    if (href && artifactId(href)) {
       return <button type="button" data-artifact-card="" className="my-1 inline-flex max-w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left text-card-foreground hover:bg-accent"
         onClick={() => void openArtifactsUrl(href)}>
         <FileTextIcon aria-hidden="true" className="size-6 shrink-0 text-muted-foreground" />

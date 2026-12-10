@@ -36,7 +36,7 @@ test("emitted prologue contains every module's exact bytes once, in release orde
   }
 });
 
-test("feature settings affect the next window, protect core and enforce the notification dependency", () => {
+test("feature settings affect the next window, protect core and allow notifications to run independently", () => {
   const localStorage = storage();
   const main = assemblePrologue(imports, (file) => `ran.push(${JSON.stringify(file)});\n`);
   const launch = () => {
@@ -52,8 +52,6 @@ test("feature settings affect the next window, protect core and enforce the noti
   assert.equal(disabled.__olyPlanMode("default", "thread-id"), "default");
   assert.equal(disabled.__olyPlanMode("plan", "thread-id"), "plan");
   writeFeature(localStorage, "26-notifications", true);
-  assert.equal(launch().ran.includes("./features/26-notifications.js"), false);
-  writeFeature(localStorage, "22-budget", true);
   assert.ok(launch().ran.includes("./features/26-notifications.js"));
   writeFeature(localStorage, "15-lang-icons", true);
   const icons = standaloneFeature("15-lang-icons.js", "globalThis.icons = true;");
@@ -104,7 +102,7 @@ test("native preferences round-trip in Olympus formats and keep panel layout dat
   assert.equal(store.getItem(keys.modelFilter), '"speech"');
   assert.equal(modelFilter(store.getItem(keys.modelFilter)), "speech");
   assert.equal(modelFilter("bad JSON"), null);
-  for (const [key, value] of [[keys.taskMode, "plan"], [keys.taskBoard, "0"], [keys.taskWorktree, "1"], [keys.taskAutostart, "0"]]) {
+  for (const [key, value] of [[keys.taskMode, "plan"], [keys.taskWorktree, "1"], [keys.taskAutostart, "0"]]) {
     writePreference(store, key, value);
     assert.equal(store.getItem(key), value);
   }

@@ -46,7 +46,7 @@
     ]
   },
   "15-lang-icons.js": {
-    "sha256": "698ddb15cab3bad993e30cf1b637321d97afdfc3b81665fe8193383334aaf50b",
+    "sha256": "980798a4a51dee9d0f9009cc790228bc09064631033115c74f65c56cd069f241",
     "globals": [
       "__olyLangIcons"
     ]
@@ -120,32 +120,6 @@
       "WebSocket"
     ]
   },
-  "22-budget.js": {
-    "sha256": "cdf044efb22be6e4c47d3cbe704c1b678d7e97543e4b8311f68d4574eaa01bdb",
-    "attributes": [
-      "data-low"
-    ],
-    "endpoints": [
-      "http://127.0.0.1:4522/api/balances/saved"
-    ],
-    "globals": [
-      "__TSR_ROUTER__",
-      "__olyBudget",
-      "__olyBudgetEvents",
-      "__olyCore",
-      "__olyIntegrations"
-    ],
-    "selectors": [
-      ".chat-markdown,pre,code,.xterm,[contenteditable=true],.oly-budget-pop,.oly-notify-wrap",
-      ".oly-plan,button[data-composer-shortcut~=\"composer.effort\"]",
-      ".oly-speed",
-      "[data-oly-ik-nav]",
-      "[data-slot=composer-host]"
-    ],
-    "window": [
-      "WebSocket"
-    ]
-  },
   "24-thread-details.js": {
     "sha256": "9731067d5a550ba898d43f94bd6c96559985370571307eee5475f710b678ce62",
     "attributes": [
@@ -205,7 +179,7 @@
     ]
   },
   "26-notifications.js": {
-    "sha256": "b3e471eddfce16f70424ee27d8f2696fd2a2a93a391340f12d039aaf5c3b25e6",
+    "sha256": "fa8f59c5a1261e4737cf1a53aebba8d54bca3de986f2288faf308013f750ab1e",
     "attributes": [
       "data-mode",
       "data-oly-notify-menu",
@@ -262,7 +236,7 @@
     ]
   },
   "30-tasks.js": {
-    "sha256": "a6bf6760e8a1384ef43862f6c6690f5d6993b155a3237389c09d99df50ee2f49",
+    "sha256": "969540f4eb94f41aa15ad62b6c435e06e1c728c327ecef0672978c6d9f11b95b",
     "attributes": [
       "data-act",
       "data-ci",
@@ -292,8 +266,7 @@
       "oly-tk-search"
     ],
     "endpoints": [
-      "http://127.0.0.1:4518/api/",
-      "http://127.0.0.1:4520/api/boards?dir="
+      "http://127.0.0.1:4518/api/"
     ],
     "expressions": [
       "querySelector('.oly-tk-card[data-id=\"'+focusId+'\"]')",
@@ -333,7 +306,6 @@
       ".oly-tk-err",
       ".oly-tk-head",
       ".oly-tk-launch",
-      ".oly-tk-launch .oly-tk-lboard",
       ".oly-tk-launch input[name=oly-tk-lmode]:checked",
       ".oly-tk-ldesc",
       ".oly-tk-list",
@@ -374,8 +346,6 @@
       "[data-f=priority]",
       "[data-f=project]",
       "[data-f=status]",
-      "[data-l=board]",
-      "[data-l=boardpath]",
       "[data-l=close]",
       "[data-l=draft]",
       "[data-l=send]",
@@ -515,7 +485,7 @@
     ]
   },
   "55-composer.js": {
-    "sha256": "e3a509e8c39816fd007752e08b62d0d36a2574b758401b9765c5bb3c77d3ac9f",
+    "sha256": "1f52b7e8f8453d05ad2656118bbe1f9c2963ba0d08afa460adf5002226e9a111",
     "attributes": [
       "aria-selected",
       "data-catalog",
@@ -527,7 +497,7 @@
       "data-view"
     ],
     "endpoints": [
-      "http://127.0.0.1:4517/api/prompts"
+      "http://127.0.0.1:4518/api/prompts"
     ],
     "globals": [
       "__olyCore",
@@ -553,67 +523,6 @@
       "button",
       "button:not([hidden])",
       "code,kbd"
-    ]
-  },
-  "60-studio.js": {
-    "sha256": "a0729da41f31125ea426da499625e267059a333450225f07f5ae86c6591f0d42",
-    "attributes": [
-      "class",
-      "data-active-tab",
-      "data-board",
-      "data-hub",
-      "data-theme-id"
-    ],
-    "classes": [
-      "dark",
-      "flex-1",
-      "min-w-0"
-    ],
-    "endpoints": [
-      "/api/board/create",
-      "/api/boards?dir=",
-      "/api/bridge",
-      "/api/context",
-      "/api/locations?cwd=",
-      "/api/recent",
-      "http://127.0.0.1:4518/api/projects",
-      "http://127.0.0.1:4518/api/thread/",
-      "http://127.0.0.1:4520"
-    ],
-    "globals": [
-      "__olyCore",
-      "__olyStudio",
-      "__olyStudioShell"
-    ],
-    "selectors": [
-      ".group",
-      ".oly-studio-pop",
-      ".oly-studio-toast",
-      "[data-active-tab]",
-      "[data-board]",
-      "[data-hub]",
-      "[data-new]",
-      "[data-oly-skills]",
-      "[data-oly-studio-launch]",
-      "[data-oly-studio-mi]",
-      "[data-oly-studio-overlay]",
-      "[data-oly-studio]",
-      "[data-right-panel-tab-list]",
-      "[data-slot=composer-host] .composer-tiptap",
-      "[data-slot=menu-item]",
-      "[data-slot=menu-popup]",
-      "[data-slot=sidebar] button[aria-label=\"Usage\"],[data-slot=sidebar] button[aria-label=\"Расход\"]",
-      "[data-surface-launcher-keys]",
-      "button",
-      "button:not(:first-of-type)",
-      "button[aria-label=\"Toggle right panel\"],button[aria-label=\"Показать или скрыть правую панель\"]",
-      "input",
-      "li",
-      "svg"
-    ],
-    "window": [
-      "WebSocket",
-      "desktopBridge"
     ]
   },
   "70-openrouter.js": {
@@ -717,82 +626,30 @@
     "sha256": "739406df824fed4a3cffdc433184b41568d25598edc086fee0dd5af0fb569726"
   },
   "88-rich-text.js": {
-    "sha256": "c151a51c8c0f864803eb02faeedbf55d140b883d2eaf2e02d827940afd98ff1d",
+    "sha256": "fba6747983b12f67a3ed98ad4a5eeb3cc8e135038babedf23c3dd3993a6dc818",
     "attributes": [
       "aria-label",
       "style",
       "title"
     ],
-    "endpoints": [
-      "/api/context",
-      "/api/open",
-      "/api/wp/local-publish",
-      "/api/wp/sites",
-      "http://127.0.0.1:4520"
-    ],
     "globals": [
-      "__olyRichText",
-      "__olyStudio"
+      "__olyRichText"
     ],
     "selectors": [
       "#oly-rich-text",
       "*",
       ".chat-markdown",
-      ".oly-wp-action",
-      ".oly-wp-action,.oly-wp-pop,.oly-wp-toast",
-      ".oly-wp-pop",
-      ".oly-wp-toast",
-      "[data-message-role=\"assistant\"]",
       "[data-oly-rich],mark,u",
-      "[data-thread-item] [data-sidebar-row][aria-current]:not([aria-current=\"false\"]) .truncate",
       "[data-timeline-row-id],[data-message-id]",
-      "[role=status]",
-      "[type=button]",
-      "[type=submit]",
       "button",
       "button,svg,[aria-hidden=\"true\"],script,style",
-      "h1,h2",
-      "img",
       "mark",
       "pre,code,[contenteditable=\"true\"],textarea,input",
       "u"
     ]
   },
-  "90-mcp-manager.js": {
-    "sha256": "fd66c9589b9dded0d6f812b9644a29e0f9bc858f4489c77654a6fa5894a86118",
-    "attributes": [
-      "aria-current",
-      "class",
-      "data-active",
-      "data-theme-id"
-    ],
-    "classes": [
-      "dark"
-    ],
-    "endpoints": [
-      "api/health",
-      "http://127.0.0.1:4523/"
-    ],
-    "globals": [
-      "__olyMcpManager"
-    ],
-    "selectors": [
-      ":scope > header nav [aria-current=\"page\"]",
-      "[data-app-modal]",
-      "[data-oly-mcp-nav]",
-      "[data-oly-mcp-nav] button",
-      "[data-settings-section=\"/settings/providers\"]",
-      "[data-settings-section]",
-      "[data-settings-section][data-active=\"true\"]",
-      "iframe",
-      "li",
-      "nav[data-workspace-area=settings-nav]",
-      "span",
-      "ul"
-    ]
-  },
   "91-prompts-settings.js": {
-    "sha256": "a76e92835293ec29f21aeaf8001a0f62ac0709869aea18a7bd6d87d2408f10eb",
+    "sha256": "3bf3941bed3624da4aef539af76272ae80d447891b46ad5836e4673bf642abe7",
     "attributes": [
       "aria-current",
       "aria-hidden",
@@ -803,19 +660,18 @@
       "oly-ps-item"
     ],
     "endpoints": [
-      "http://127.0.0.1:4517/api/prompts"
+      "http://127.0.0.1:4518/api/prompts"
     ],
     "globals": [
       "__olyCore",
       "__olyIntegrations",
-      "__olyMcpManager",
       "__olyPlanUi",
       "__olyPromptsSettings"
     ],
     "selectors": [
       "[aria-label=\"Поиск в настройках\"],[aria-label=\"Очистить поиск по настройкам\"]",
       "[data-app-modal]",
-      "[data-oly-mcp-nav]",
+      "[data-oly-ik-nav]",
       "[data-oly-prompts-nav]",
       "[data-oly-ps-nav-button]",
       "[data-settings-section=\"/settings/providers\"]",
@@ -832,26 +688,6 @@
     "window": [
       "confirm",
       "navigation"
-    ]
-  },
-  "92-studio-shell.js": {
-    "sha256": "19c08e2129f7e32ed80772b1f64978fede7efd14ccb469c66e809e8c27193a8f",
-    "attributes": [
-      "data-theme-id"
-    ],
-    "classes": [
-      "dark"
-    ],
-    "endpoints": [
-      "/api/locations",
-      "http://127.0.0.1:4520"
-    ],
-    "globals": [
-      "__olyStudio",
-      "__olyStudioShell"
-    ],
-    "selectors": [
-      "iframe"
     ]
   },
   "93-chat-panels.js": {
@@ -908,19 +744,10 @@
     ]
   },
   "extras.js": {
-    "sha256": "cbbd17bfb07c5a76988006cb52ce9757e10eb58d1d741216da8970623bdf93fd",
+    "sha256": "55443a7fe4100e01ce4843130e30672cf56ffa7c73563f8fe33f4518974ab99c",
     "attributes": [
       "data-message-id",
-      "data-oly-busy",
-      "data-theme-id"
-    ],
-    "classes": [
-      "dark"
-    ],
-    "endpoints": [
-      "api/health",
-      "http://127.0.0.1:4517",
-      "http://127.0.0.1:4517/"
+      "data-oly-busy"
     ],
     "globals": [
       "__olyCore",
@@ -928,17 +755,25 @@
       "__olySmooth"
     ],
     "selectors": [
-      ".oly-skills-overlay",
       ".tabular-nums",
       "[data-message-id]",
-      "[data-oly-skills]",
-      "[data-slot=sidebar] button[aria-label=\"Usage\"],[data-slot=sidebar] button[aria-label=\"Расход\"]",
       "[data-workspace-area^=conv]",
       "[data-workspace-area^=conv],[data-slot=sidebar-inner]",
-      "button",
-      "li",
-      "main",
-      "svg"
+      "main"
+    ]
+  },
+  "thread-events.js": {
+    "sha256": "60fa83ad1d2d183784486c927306544ac8cec831371557e265acf7d2bc6d2348",
+    "globals": [
+      "__olyBudget",
+      "__olyBudgetEvents",
+      "__olyCore"
+    ],
+    "selectors": [
+      ".chat-markdown,pre,code,.xterm,[contenteditable=true],.oly-notify-wrap"
+    ],
+    "window": [
+      "WebSocket"
     ]
   }
 }

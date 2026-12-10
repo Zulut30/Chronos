@@ -81,7 +81,7 @@ try {
   const { sessionId } = await cdp.call("Target.attachToTarget", { targetId: targetInfos.find(t => t.type === "page").targetId, flatten: true });
   const page = (method, args) => cdp.call(method, args, sessionId);
   await page("Network.enable");
-  await page("Network.setBlockedURLs", { urls: Array.from({length:8}, (_,i) => "*:" + (4517+i) + "/*") });
+  await page("Network.setBlockedURLs", { urls: [4518,4519,4522,4524].map(port => "*:" + port + "/*") });
   await cdp.call("Storage.setCookies", { cookies: cookies.map(cookie => {
     const split = cookie.indexOf("=");
     return { name: cookie.slice(0,split), value: cookie.slice(split+1), url: origin };

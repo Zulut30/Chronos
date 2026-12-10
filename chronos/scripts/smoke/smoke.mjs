@@ -33,7 +33,7 @@ Options:
   --checks <file>            Path to checks.json (default: sibling checks.json)
   --only <id1,id2>           Run only the specified screen IDs
   --no-screenshots           Skip writing PNG screenshots (functional checks only)
-  --allow-offline-services   Ignore connection-refused errors to local Olympus ports 4517-4524
+  --allow-offline-services   Ignore connection-refused errors to local Olympus ports 4518, 4519, 4522 and 4524
                              and accept offline fallback UI on service-backed screens
   --profile <full|clean>     Clean skips provider-dependent checks (default: full)
   --macos-settings-screens   Capture the native macOS update section on the installed app
@@ -537,7 +537,6 @@ async function run() {
   mkdirSync(opts.outDir, { recursive: true });
 
   let launchedChild = null;
-  let mcpHost;
   if (opts.launch) {
     let alreadyOpen = false;
     try {
@@ -552,11 +551,6 @@ async function run() {
       );
     }
     const launchArgs = [`--remote-debugging-port=${opts.port}`, ...opts.extraArgs];
-    if (opts.verifyOlympus && process.env.RUNNER_ENVIRONMENT === "github-hosted") {
-      const { startMcpFixture } = await import("./features/mcp-settings.mjs");
-      mcpHost = await startMcpFixture(opts.launch, process.env.RUNNER_TEMP);
-      opts.verifyMcpSettings = true;
-    }
     launchedChild = spawn(opts.launch, launchArgs, {
       stdio: "ignore",
       windowsHide: false,
@@ -965,10 +959,8 @@ async function run() {
       try {
         for (const globalName of [
           "__olyIntegrations",
-          "__olyMcpManager",
           "__olyPromptsSettings",
           "__olyTasks",
-          "__olyStudioShell",
           "__olyPlanUi",
         ]) {
           await client.probe("performAction", { type: "closeOlympus", global: globalName });
@@ -997,7 +989,6 @@ async function run() {
     if (launchedChild && !opts.keepOpen) {
       killProcessTree(launchedChild.pid);
     }
-    if (mcpHost?.connected) mcpHost.disconnect();
   }
 }
 

@@ -3,7 +3,7 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { supervise } from "./Sidecars.ts";
+import { services, supervise } from "./Sidecars.ts";
 
 const service = { name: "tasks-service", port: 4518, health: "/api/health" };
 let baseDir: string;
@@ -24,6 +24,10 @@ function fixture() {
 }
 
 describe("Chronos sidecars", () => {
+  it("only probes the four bundled HTTP services", () => {
+    expect(services.map(({ port }) => port)).toEqual([4518, 4519, 4522, 4524]);
+  });
+
   it("leaves an external service and unknown listeners alone, takes over when the port is free", async () => {
     const f = fixture();
     f.probe.mockResolvedValueOnce("external").mockResolvedValueOnce("occupied");

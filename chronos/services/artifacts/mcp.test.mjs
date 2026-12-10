@@ -3,9 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { artifactStore } from "./tools.mjs";
+import { artifactTools, artifactStore } from "./tools.mjs";
 import { allowed } from "./policy.mjs";
-import { handleRequest } from "../studio-service/mcp.mjs";
 
 test("MCP discovers tools lazily, publishes and reads", async t => {
   const root = mkdtempSync(path.join(tmpdir(),"chronos-artifact-mcp-"));
@@ -17,17 +16,10 @@ test("MCP discovers tools lazily, publishes and reads", async t => {
     else process.env.CHRONOS_SERVICES_DATA = previousRoot;
     rmSync(root,{recursive:true,force:true});
   });
-  async function request(method, params) {
-    let result;
-    await handleRequest({jsonrpc:"2.0",id:1,method,params}, msg => { result = msg.result; });
-    return result;
-  }
-  assert.ok((await request("tools/list")).tools.some(tool => tool.name === "artifact_publish"));
+  assert.ok(artifactTools.some(tool => tool.name === "artifact_publish"));
   assert.equal(existsSync(path.join(root,"userdata")),false);
-  async function call(name,args) {
-    const result = await request("tools/call",{name,arguments:args});
-    assert.ok(!result.isError,result.content[0].text);
-    return JSON.parse(result.content[0].text);
+  function call(name, args) {
+    return artifactTools.find(tool => tool.name === name).run(args);
   }
   const guide = await call("artifact_guide",{});
   const loader = "https://cdn.jsdelivr.net/npm/@ui-sdk/web@0.1.0-beta.17/browser/web.js";

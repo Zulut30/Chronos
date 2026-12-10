@@ -16,22 +16,13 @@ const frameUserText = [
 ].join(",");
 const chrome = [
   "[class^='oly-']", "[class*=' oly-']", "[id^='oly-']", "[data-oly-ik-open]",
-  "[data-oly-ik-row]", "[data-oly-ik-nav]", "[data-oly-ik-crumb]", "[data-oly-mcp-nav]",
-  "[data-oly-studio]", "[data-oly-studio-launch]", "[data-oly-skills]", "[data-oly-tasks]", "[data-oly-prompts-nav]", "[data-oly-ps-nav-button]", "[data-oly-ps-nav]", "[data-oly-ps-crumb]",
+  "[data-oly-ik-row]", "[data-oly-ik-nav]", "[data-oly-ik-crumb]",
+  "[data-oly-tasks]", "[data-oly-prompts-nav]", "[data-oly-ps-nav-button]", "[data-oly-ps-nav]", "[data-oly-ps-crumb]",
 ].join(",");
 
-const servicePorts = new Set(["4517", "4520", "4523"]);
 function tellFrame(frame) {
   const url = new URL(frame.src, location.href);
-  if (url.hostname !== "127.0.0.1" || !servicePorts.has(url.port)) return;
-  if (!["/", "/index.html", "/artifacts.html", "/board"].includes(url.pathname)) return;
-  if (url.pathname === "/board") {
-    if (!url.searchParams.has("ui-language")) {
-      url.searchParams.set("ui-language", "en");
-      frame.src = url.href;
-    }
-    return;
-  }
+  if (url.hostname !== "127.0.0.1" || url.port !== "4519" || url.pathname !== "/artifacts.html") return;
   frame.contentWindow?.postMessage({ type: "chronos:ui-language", language: "en" }, url.origin);
 }
 

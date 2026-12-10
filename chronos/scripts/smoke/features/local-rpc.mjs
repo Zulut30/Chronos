@@ -1,34 +1,37 @@
-// Evaluated in the packaged renderer using its authenticated local connection.
-export function smokeRpc(tag, payload) {
-  const socket = window.__olyStudio.ws;
-  const id = String(800000000 + Math.floor(Math.random() * 9000000));
-  return new Promise((resolve, reject) => {
-    let buffer = "";
-    const cleanup = () => {
-      clearTimeout(timer);
-      socket.removeEventListener("message", receive);
-    };
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(Error(tag + " timed out"));
-    }, 15000);
-    function receive(event) {
-      if (typeof event.data !== "string") return;
-      if (event.data.charCodeAt(0) === 30) {
-        buffer += event.data.slice(1);
-        return;
-      }
-      const raw = buffer + event.data;
-      buffer = "";
-      if (!raw.includes(id)) return;
-      for (const message of [JSON.parse(raw)].flat()) {
-        if (message._tag !== "Exit" || String(message.requestId) !== id) continue;
-        cleanup();
-        if (message.exit._tag === "Success") resolve(message.exit.value);
-        else reject(Error(tag + " failed"));
-      }
-    }
-    socket.addEventListener("message", receive);
-    socket.send(JSON.stringify({ _tag: "Request", id, tag, payload, headers: [] }));
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+
+// Use the packaged CLI to authorize the fixture against its own disposable profile.
+export async function withLocalSmokeRpc(executable, profile, run) {
+  assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted");
+  assert.ok(["chronos-home", "settings-profile"].includes(profile));
+  const home = resolve(process.env.RUNNER_TEMP, profile);
+  assert.equal(resolve(process.env.CHRONOS_HOME), home);
+  const { origin } = JSON.parse(readFileSync(join(home, "userdata", "server-runtime.json"), "utf8"));
+  const endpoint = new URL(origin);
+  assert.equal(endpoint.protocol, "http:");
+  assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(endpoint.hostname));
+  const entry = process.platform === "win32"
+    ? join(dirname(executable), "resources/server.asar/apps/server/dist/bin.mjs")
+    : join(dirname(executable), "../Resources/app.asar/apps/server/dist/bin.mjs");
+  const token = execFileSync(executable, [entry, "auth", "session", "issue", "--base-dir", home,
+    "--token-only", "--label", "desktop-smoke", "--ttl", "5m",
+    "--scope", "orchestration:read", "--scope", "orchestration:operate"], {
+    encoding: "utf8", windowsHide: true, timeout: 30000,
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", T3CODE_HOME: home },
+  }).trim();
+  const response = await fetch(new URL("/api/auth/websocket-ticket/rpc", endpoint), {
+    method: "POST", headers: { authorization: "Bearer " + token }, redirect: "error",
   });
+  assert.equal(response.status, 200, "Smoke RPC ticket");
+  const { ticket } = await response.json();
+  endpoint.protocol = "ws:";
+  endpoint.pathname = "/ws";
+  endpoint.search = new URLSearchParams({ orchestrationProtocol: "2", wsTicket: ticket }).toString();
+  const { rpcClient } = await import("../../bench/client.mjs");
+  const client = await rpcClient(endpoint);
+  try { return await run(client.call); }
+  finally { client.close(); }
 }

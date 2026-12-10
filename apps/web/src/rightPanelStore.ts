@@ -352,7 +352,7 @@ const singletonSurface = (
 ): RightPanelSurface => {
   switch (kind) {
     case "artifacts":
-      return { id: "artifacts", kind, url: "http://127.0.0.1:4520/artifacts.html" };
+      return { id: "artifacts", kind, url: "http://127.0.0.1:4519/artifacts.html" };
     case "diff":
       return { id: "diff", kind };
     case "files":

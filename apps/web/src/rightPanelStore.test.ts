@@ -950,7 +950,7 @@ describe("rightPanelStore", () => {
 
 it("keeps the current artifact in a single native tab when browser sessions reconcile", () => {
   const store = useRightPanelStore.getState();
-  const gallery = "http://127.0.0.1:4520/artifacts.html";
+  const gallery = "http://127.0.0.1:4519/artifacts.html";
   const url = gallery.replace("artifacts.html", "artifact-view.html?id=3d63dc82-24f2-4794-92dd-8984c3135959");
   store.openArtifacts(refA, gallery);
   store.openArtifacts(refA, url);

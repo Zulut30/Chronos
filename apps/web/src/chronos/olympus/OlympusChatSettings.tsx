@@ -44,8 +44,7 @@ function useStored(key?: string) {
 
 function useAvailable(id?: FeatureId) {
   const own = useStored(id && featureKey(id));
-  const bus = useStored(id === "26-notifications" ? featureKey("22-budget") : undefined);
-  return own !== "0" && bus !== "0";
+  return own !== "0";
 }
 
 function useSettingWrite() {
@@ -67,12 +66,11 @@ function ModuleRow({ entry }: { entry: typeof modules[number] }) {
   const m = useMessages();
   const { save, status } = useSettingWrite();
   const enabled = useAvailable(entry.id);
-  const available = useAvailable(entry.id === "26-notifications" ? "22-budget" : undefined);
   const title = m(entry.title);
   return (
     <SettingsRow devicePreference id={`olympus-${entry.id}`} title={title}
       description={m(entry.description)} status={status}
-      control={<Switch aria-label={title} checked={enabled} disabled={!available}
+      control={<Switch aria-label={title} checked={enabled}
         onCheckedChange={(on) => save(featureKey(entry.id), () => writeFeature(localStorage, entry.id, on))} />}
     />
   );

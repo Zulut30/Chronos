@@ -3,15 +3,13 @@ import "./features/17-servers.js";
 
 import "./features/10-plan-mode.js";
 
-import "./features/92-studio-shell.js";
-
 import "./features/88-rich-text.js";
 
 import "./features/extras.js";
 
 import "./features/20-speed.js";
 
-import "./features/22-budget.js";
+import "./features/thread-events.js";
 
 import "./features/24-thread-details.js";
 import "./features/25-bg-tasks.js";
@@ -26,8 +24,6 @@ import "./features/40-files.js";
 import "./features/55-composer.js";
 
 import "./features/50-machines.js";
-
-import "./features/60-studio.js";
 
 import "./features/70-openrouter.js";
 

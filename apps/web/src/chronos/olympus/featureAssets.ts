@@ -10,7 +10,6 @@ const snapshot = `globalThis.__chronosOlympusDisabled ??= (() => {
       if (localStorage.getItem(key) === "0") disabled.add(id);
     }
   } catch {}
-  if (disabled.has("22-budget")) disabled.add("26-notifications");
   return disabled;
 })();\n`;
 
@@ -217,7 +216,7 @@ export function assemblePrologue(imports: string, read: (path: string) => string
   }).join("");
 }
 
-export const settingsFeatureFiles = ["90-mcp-manager.js", "91-prompts-settings.js", "80-integrations.js"] as const;
+export const settingsFeatureFiles = ["91-prompts-settings.js", "80-integrations.js"] as const;
 
 // These release modules install observers and global listeners. Bind those resources to the
 // settings dialog, keeping the original source intact and outside the compiler and translator.

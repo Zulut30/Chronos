@@ -8,12 +8,6 @@ export const settingsPanels = [
     selector: "[data-oly-ik-nav] button",
   },
   {
-    id: "olympus-mcp",
-    title: "Серверы MCP",
-    english: msg("MCP servers"),
-    selector: "[data-oly-mcp-nav] button",
-  },
-  {
     id: "olympus-prompts",
     title: "Шаблоны промптов",
     english: msg("Prompt templates"),

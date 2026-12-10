@@ -23,8 +23,8 @@ description: "Перенести одну функцию T3 или разреш�
 
 Проверь новинку по всем точкам соприкосновения:
 
-- [ ] **Сайдбар и шапка:** не перекрывает ли кнопки Olympus — «Задачи» (`30-tasks.js`, `[data-oly-tasks]`), «Студия» (`60-studio.js`), «Скиллы» (`extras.js`), «День / ночь» (`dayNightButton.tsx`) и знак Chronos (`ChronosSidebarMark.tsx`).
-- [ ] **Настройки:** пункты Olympus (`80-integrations.js`, `90-mcp-manager.js`, `91-prompts-settings.js`) встраиваются в `nav[data-workspace-area=settings-nav]` возле `[data-settings-section="/settings/providers"]` и опираются на русские `aria-label` («Поиск в настройках», «Закрыть настройки»). Проверь, что новая секция не ломает инъекцию и поиск.
+- [ ] **Сайдбар и шапка:** не перекрывает ли кнопки Olympus — «Задачи» (`30-tasks.js`, `[data-oly-tasks]`), «День / ночь» (`dayNightButton.tsx`) и знак Chronos (`ChronosSidebarMark.tsx`).
+- [ ] **Настройки:** пункты Olympus (`80-integrations.js`, `91-prompts-settings.js`) встраиваются в `nav[data-workspace-area=settings-nav]` возле `[data-settings-section="/settings/providers"]` и опираются на русские `aria-label` («Поиск в настройках», «Закрыть настройки»). Проверь, что новая секция не ломает инъекцию и поиск.
 - [ ] **Композер и горячие клавиши:** триггер `#` занят доской задач Olympus (`30-tasks.js`), `!`/`$`/чипы `oly-` — модулями `50-machines.js` / `55-composer.js` / `70-openrouter.js`, кнопка режима ответа — `10-plan-mode.js` (рядом с `composer.effort`). Убедись, что новый триггер/шорткат T3 не перехватывает их.
 - [ ] **Отправка и режимы:** если T3 добавил новый путь отправки (пример 5209: мультимодельный fan-out в `useComposerSend.ts`), проверь прохождение `__olyWrapModeText` и `__olySendPlan` (кроме служебного `/compact`).
 - [ ] **Правая панель и карточка треда:** проверь совместимость с `93-chat-panels.js` (`PanelHost.tsx`, `panelSurfaces.ts`, `shims/rightPanelStore.ts`), `40-files.js`, `24-thread-details.js`, `25-bg-tasks.js`, `17-servers.js`.
