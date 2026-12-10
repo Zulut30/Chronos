@@ -308,15 +308,22 @@ async function benchmark() {
     if (rows === 1000) {
       await evaluate(`(() => {
         const original = document.querySelectorAll;
-        let passes = 0;
+        const elementQuery = Element.prototype.querySelectorAll;
+        const dragSelector = "[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])";
+        let passes = 0, subtreePasses = 0;
         document.querySelectorAll = function(selector) {
-          if (selector === "[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])") passes++;
+          if (selector === dragSelector) passes++;
           return original.call(this, selector);
+        };
+        Element.prototype.querySelectorAll = function(selector) {
+          if (selector === dragSelector) subtreePasses++;
+          return elementQuery.call(this, selector);
         };
         window.finishSidebarScanCount = () => {
           delete document.querySelectorAll;
+          Element.prototype.querySelectorAll = elementQuery;
           delete window.finishSidebarScanCount;
-          return passes;
+          return { documentDragScans: passes, subtreeDragScans: subtreePasses };
         };
       })()`);
     }
@@ -334,7 +341,7 @@ async function benchmark() {
         ),
     });
     const after = await perf();
-    const documentDragScans = rows === 1000 ? await evaluate("window.finishSidebarScanCount()") : undefined;
+    const dragScans = rows === 1000 ? await evaluate("window.finishSidebarScanCount()") : undefined;
     if (process.env.BENCH_UI_TRACE) {
       await cdp.call("Tracing.end");
       const handle = await Promise.race([
@@ -585,7 +592,7 @@ async function benchmark() {
       concurrentApproval,
       tooltipVerified,
       dropVerified,
-      documentDragScans,
+      ...dragScans,
       rendererCount: pids.length,
       rendererRssMiB: rss / 1048576,
       ...(processMemory ? { processMemory } : {}),

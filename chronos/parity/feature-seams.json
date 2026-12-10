@@ -691,7 +691,7 @@
     ]
   },
   "93-chat-panels.js": {
-    "sha256": "da581b5627b05e1614238cfbda5497583cb521f263e48fbb43cf63d4ac5c17b6",
+    "sha256": "597dac5cad7fbf7459ee5e54d0b22342a30df74521c0cabffcc6e6acb8d14e7f",
     "attributes": [
       "aria-label",
       "aria-pressed",
@@ -724,7 +724,6 @@
       "[data-right-panel-tab-list]",
       "[data-side-chat-pane]",
       "[data-slot=sidebar]",
-      "[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])",
       "[data-thread-item]",
       "[data-thread-item] > [data-sidebar-row]",
       "[data-workspace-area=panel],[data-oly-zones]",
