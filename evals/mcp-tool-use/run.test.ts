@@ -30,6 +30,41 @@ import {
 import { briefRoute, gradeDevice } from "./device-grading.ts";
 import { taskPrompt } from "../../apps/server/src/mcp/delegatedTaskModes.ts";
 
+// chronos: independent calls share a model step; dependent shell operations must be ordered.
+it("grades delegation launches and integration order across model messages", () => {
+  const launch = (task: string, step: number, failed = false) => ({
+    tool: "delegate_task",
+    input: { task },
+    step,
+    failed,
+  });
+  const shell = (command: string, step: number, failed = false) => ({
+    tool: "Bash",
+    input: { command },
+    step,
+    failed,
+  });
+  const run = (calls: SampleRun["calls"]) => ({ calls, text: "", stopReason: "end_turn" });
+  const parallel = {
+    callSteps: [["csv", "dates"].map((task) => ({ tool: "delegate_task", args: { task } }))],
+  };
+  assert.isEmpty(failed(parallel, run([launch("csv", 0), launch("dates", 0)])));
+  for (const other of [launch("dates", 1), launch("dates", 0, true), launch("csv", 0)]) {
+    assert.deepEqual(failed(parallel, run([launch("csv", 0), other])), ["callSteps"]);
+  }
+  const integrate = { shellSequences: [["^git diff", "^git merge", "^pnpm test"]] };
+  assert.isEmpty(
+    failed(integrate, run([shell("git diff", 0), shell("git merge sha && pnpm test", 1)])),
+  );
+  for (const calls of [
+    [shell("git diff", 0), shell("git merge sha && pnpm test", 0)],
+    [shell("pnpm test", 0), shell("git diff && git merge sha", 1)],
+    [shell("git diff && git merge sha && pnpm test", 0, true)],
+  ]) {
+    assert.lengthOf(failed(integrate, run(calls)), 1);
+  }
+});
+
 it("grades Codex shell and subagent calls with the shared rules", () => {
   const calls = [
     { name: "exec_command", input: { cmd: "sleep 60" } },

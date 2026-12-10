@@ -115,7 +115,8 @@ describe("OrchestratorMcpService", () => {
         ],
       } as unknown as OrchestrationV2ThreadProjection;
       const childProjection = {
-        thread: { id: childThreadId, title: "Child" },
+        // chronos: the task response identifies the child's bound checkout for integration.
+        thread: { id: childThreadId, title: "Child", branch: "worker/csv", worktreePath: "/tmp/csv" },
         runs: [
           {
             id: childRunId,
@@ -233,6 +234,7 @@ describe("OrchestratorMcpService", () => {
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
         const pending = yield* service.taskStatus(scope, taskId);
+        assert.deepInclude(pending, { branch: "worker/csv", worktreePath: "/tmp/csv" });
         assert.equal(pending.status, "running");
         assert.equal(pending.workState, "waiting_for_children");
         assert.isNull(pending.summary);
@@ -246,6 +248,7 @@ describe("OrchestratorMcpService", () => {
         hasNestedWork = true;
         settleAfterTaskRead = true;
         const result = yield* service.taskStatus(scope, taskId);
+        assert.deepInclude(result, { branch: "worker/csv", worktreePath: "/tmp/csv" });
         assert.equal(result.status, "completed");
         assert.equal(result.summary, "terminal result");
         assert.equal(result.latestTerminalRunId, childRunId);

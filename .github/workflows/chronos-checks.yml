@@ -156,7 +156,7 @@ jobs:
         uses: ./.github/actions/setup-ci-deps
         with:
           # The server tsconfig includes ../../scripts/lib, whose imports resolve from @t3tools/scripts.
-          install-args: --filter=t3... --filter=@t3tools/scripts...
+          install-args: --filter=t3... --filter=@t3tools/scripts... --filter=@t3tools/evals...
       - name: Server typecheck
         id: server_types
         run: vp run --filter t3 typecheck

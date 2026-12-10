@@ -8,6 +8,8 @@ import {
   MessageId,
   type ModelSelection,
   NodeId,
+  // chronos: local and linked submissions give the parent the same wake instructions.
+  ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
   type OrchestrationV2Run,
   type OrchestratorMcpThreadReadInput,
   ProjectId,
@@ -1121,6 +1123,7 @@ it.effect("a task delegated to the box wakes the laptop's parent when it ends th
 
       const delegated = yield* delegateToBox(a);
       expect(delegated).toMatchObject({
+        next: ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
         status: "running",
         childThreadId: null,
         remoteChild: { environmentId: box.environmentId, label: "Box" },
@@ -1229,6 +1232,7 @@ it.effect("a task delegated to the box wakes the laptop's parent when it ends th
         status: "completed",
         summary: "All 412 tests pass on the box.",
       });
+      expect(status.structuredContent).not.toHaveProperty("next");
       // Delivery validation still reads messages; choosing the observer does not need another read.
       expect(messageReads).toHaveLength(2);
       expect(messageReads.filter((query) => !/\bmessage_id\s+IN\b/i.test(query))).toHaveLength(1);
