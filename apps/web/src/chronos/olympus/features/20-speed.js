@@ -257,13 +257,21 @@ function walk(o,c,d){if(!o||typeof o!=='object'||d>14)return;
  if(o.nativeRequestRef&&'createdAt' in o&&o.providerTurnId!=null)onReq(o,c);
  if(o.nativeTurnRef&&'startedAt' in o&&('tokenUsage' in o||'turnTokenUsage' in o||'runAttemptId' in o))onTurn(o,c);
  for(const k in o){if(k==='item'||k==='ids')continue;const v=o[k];if(v&&typeof v==='object')walk(v,c,d+1)}}
-const dbg=globalThis.__olySpeed={frames:0,parsed:0,items,turns,runs,atts,textPts,lastReq,est:estTok,get S(){return S}};
-function feed(data){dbg.frames++;if(typeof data!=='string'||data.length<60)return;
- if(data.indexOf('providerTurnId')<0&&data.indexOf('okenUsage')<0&&data.indexOf('activeAttemptId')<0&&data.indexOf('childThreadId')<0&&data.indexOf('optionDescriptors')<0)return;
- try{dbg.parsed++;walk(JSON.parse(data),{ids:null,thread:null},0);
-  for(const[id,q]of pendingReqs.splice(0))fin(id,q);for(const id of pendingTurns)evalTurn(id);pendingTurns.clear()}catch(e){dbg.err=String(e)}}
+const dbg=globalThis.__olySpeed={frames:0,parsed:0,shared:0,items,turns,runs,atts,textPts,lastReq,est:estTok,get S(){return S}};
+const frameMarkers=['providerTurnId','okenUsage','activeAttemptId','childThreadId','optionDescriptors'];
+function ingest(message){
+ walk(message,{ids:null,thread:null},0);
+ for(const[id,q]of pendingReqs.splice(0))fin(id,q);for(const id of pendingTurns)evalTurn(id);pendingTurns.clear()}
+function feed(data){dbg.frames++;if(typeof data!=='string'||data.length<60||!frameMarkers.some(key=>data.includes(key)))return;
+ try{dbg.parsed++;ingest(JSON.parse(data))}catch(e){dbg.err=String(e)}}
 const NativeWS=window.WebSocket;
-if(NativeWS&&!NativeWS.__olySpeed){const W=function(...a){const ws=new NativeWS(...a);try{let buf='';ws.addEventListener('message',e=>{try{let d=e.data;if(typeof d!=='string')return;
+if(globalThis.__olyCore?.onWsFrame){
+ globalThis.__olyCore.onWsFrame((message,meta)=>{
+  dbg.frames++;if(meta.raw.length<60)return;
+  try{dbg.shared++;dbg.parsed++;ingest(message)}catch(e){dbg.err=String(e)}
+ },{contains:frameMarkers});
+}
+else if(NativeWS&&!NativeWS.__olySpeed){const W=function(...a){const ws=new NativeWS(...a);try{let buf='';ws.addEventListener('message',e=>{try{let d=e.data;if(typeof d!=='string')return;
   if(d.charCodeAt(0)===30){buf+=d.slice(1);if(buf.length>64e6)buf='';return}if(buf){d=buf+d;buf=''}feed(d)}catch(_){}})}catch(_){}return ws};
  W.prototype=NativeWS.prototype;for(const k of['CONNECTING','OPEN','CLOSING','CLOSED'])W[k]=NativeWS[k];W.__olySpeed=true;W.__oly=NativeWS.__oly;window.WebSocket=W}
 dbg.feed=feed;

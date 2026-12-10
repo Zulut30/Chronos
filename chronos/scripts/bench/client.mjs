@@ -53,6 +53,13 @@ export async function connectCdp(url) {
   let next = 0;
   const pending = new Map();
   const listeners = new Set();
+  socket.addEventListener("close", () => {
+    for (const reply of pending.values()) {
+      clearTimeout(reply.timer);
+      reply.reject(Error("CDP connection closed"));
+    }
+    pending.clear();
+  }, { once: true });
   socket.onmessage = ({ data }) => {
     const event = JSON.parse(data);
     const { id, result, error } = event;

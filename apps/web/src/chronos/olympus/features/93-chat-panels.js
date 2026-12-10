@@ -241,7 +241,6 @@ function addCss(){if(document.getElementById('oly-panels-css'))return;const s=do
 let pending=false,routerSub=false;
 function tick(){pending=false;if(!document.body)return;
  try{
-  for(const row of document.querySelectorAll('[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])'))row.setAttribute('draggable','true');
   if(M){onRoute();injectMenu();decoratePanes();syncTabbar();
    if(!routerSub&&RT()?.subscribe){routerSub=true;try{RT().subscribe('onResolved',()=>{onRoute();syncTabbar()})}catch{}}}
  }catch(e){console.warn('oly panels tick',e)}}

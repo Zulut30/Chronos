@@ -33,7 +33,7 @@ const proj = crypto.randomUUID();
 const targets = [crypto.randomUUID(), crypto.randomUUID()];
 const ids = Array.from({ length: n }, () => crypto.randomUUID());
 const stateFile = join(userdata, "server-runtime.json");
-let rpc, cdp, evaluate;
+let rpc, cdp, evaluate, desktop;
 async function benchmark() {
   let server, app;
   const launched = Date.now();
@@ -48,6 +48,7 @@ async function benchmark() {
       ],
       { ...env, T3CODE_PORT: String(listen) },
     );
+    desktop = app;
   } else {
     server = start(
       exe,
@@ -305,6 +306,28 @@ async function benchmark() {
           (i) => i.type === "assistant_message" && i.text?.includes("MARK_"),
         ),
       );
+    if (rows === 1000) {
+      await evaluate(`(() => {
+        const original = document.querySelectorAll;
+        const elementQuery = Element.prototype.querySelectorAll;
+        const dragSelector = "[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])";
+        let passes = 0, subtreePasses = 0;
+        document.querySelectorAll = function(selector) {
+          if (selector === dragSelector) passes++;
+          return original.call(this, selector);
+        };
+        Element.prototype.querySelectorAll = function(selector) {
+          if (selector === dragSelector) subtreePasses++;
+          return elementQuery.call(this, selector);
+        };
+        window.finishSidebarScanCount = () => {
+          delete document.querySelectorAll;
+          Element.prototype.querySelectorAll = elementQuery;
+          delete window.finishSidebarScanCount;
+          return { documentDragScans: passes, subtreeDragScans: subtreePasses };
+        };
+      })()`);
+    }
     const sample = await measureUi({
       page,
       evaluate,
@@ -319,6 +342,7 @@ async function benchmark() {
         ),
     });
     const after = await perf();
+    const dragScans = rows === 1000 ? await evaluate("window.finishSidebarScanCount()") : undefined;
     if (process.env.BENCH_UI_TRACE) {
       await cdp.call("Tracing.end");
       const handle = await Promise.race([
@@ -387,10 +411,23 @@ async function benchmark() {
       const usage = await page("Runtime.getHeapUsage");
       const dom = await page("Memory.getDOMCounters");
       assert(usage.usedSize > 0 && usage.totalSize >= usage.usedSize && dom.nodes > 0);
+      // Sample the mounted registry after timing and GC, including in packages built before this probe.
+      const terminalThreadViews = await evaluate(`(() => {
+        const row = document.querySelector("[data-sidebar-row]");
+        const key = row && Object.keys(row).find(key => key.startsWith("__reactFiber$"));
+        for (let fiber = key && row[key]; fiber; fiber = fiber.return) {
+          const value = fiber.memoizedProps?.value;
+          if (typeof value?.getNodes !== "function") continue;
+          return Array.from(value.getNodes().keys())
+            .filter(atom => atom.label?.[0]?.startsWith("web-known-terminal-sessions:")).length;
+        }
+        return null;
+      })()`);
       retainedHeap = {
         usedMiB: usage.usedSize / 1048576,
         capacityMiB: usage.totalSize / 1048576,
         embedderMiB: usage.embedderHeapUsedSize / 1048576,
+        terminalThreadViews,
         ...dom,
       };
     }
@@ -431,7 +468,12 @@ async function benchmark() {
       const speed = globalThis.__olySpeed;
       const turns = Array.from(speed.turns.values());
       return {
-        speedObserved: { frames: speed.frames, parsed: speed.parsed, turns: turns.length, items: speed.items.size, rateThreads: speed.textPts.size, error: speed.err ?? null },
+        speedObserved: {
+          frames: speed.frames, parsed: speed.parsed, turns: turns.length, items: speed.items.size,
+          rateThreads: speed.textPts.size, error: speed.err ?? null,
+          ownParses: speed.parsed - (speed.shared ?? 0),
+          coreParses: globalThis.__olyCore?.stats.inParsed ?? 0,
+        },
         liveSpeedPoints: ids.filter(id => (globalThis.__olySpeed.textPts.get(id)?.length ?? 0) > 1).length,
         budgets: ids.map(id => globalThis.__olyBudget.total(id,${JSON.stringify(environment)})),
         speedSamples: ids.filter((_, index) => Object.values(speed.S.m.bench?.x ?? {}).some(bucket => bucket.t.some(([tokens, ms]) => tokens === 501 + index && ms > 1500))).length,
@@ -500,7 +542,7 @@ async function benchmark() {
           below125ms: gaps.filter((t) => t < 125).length,
         }
       : null;
-    let tooltipVerified;
+    let tooltipVerified, dropVerified;
     if (rows === 1000) {
       const selector = '[data-thread-item$="' + targets[1] + '"] [data-sidebar-row]';
       await page("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
@@ -509,7 +551,7 @@ async function benchmark() {
         const row = document.querySelector(${JSON.stringify(selector)});
         const box = row.getBoundingClientRect();
         const x = box.left + 12, y = box.top + box.height / 2;
-        return row.contains(document.elementFromPoint(x, y)) && { x, y };
+        return (!globalThis.__olyPanels || row.draggable) && row.contains(document.elementFromPoint(x, y)) && { x, y };
       })()`));
       await page("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
       await wait("thread details after revealing its row", () => evaluate(`
@@ -517,6 +559,24 @@ async function benchmark() {
           popup.getClientRects().length && popup.textContent.includes(${JSON.stringify("Bench " + targets[1])}))
       `), 6000);
       tooltipVerified = true;
+      if (mode === "desktop" && await evaluate("Boolean(globalThis.__olyPanels)")) {
+        await evaluate(`(async () => {
+          const row = document.querySelector(${JSON.stringify(selector)});
+          const dataTransfer = new DataTransfer();
+          const drag = type => new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer });
+          row.dispatchEvent(drag("dragstart"));
+          await new Promise(requestAnimationFrame);
+          const zone = document.querySelector('[data-oly-zones] [data-act="tab"]');
+          if (!zone) throw Error("No side-panel drop target for revealed row");
+          zone.dispatchEvent(drag("drop"));
+          row.dispatchEvent(drag("dragend"));
+        })()`);
+        await wait("revealed row opened beside the main thread", () => evaluate(`
+          Boolean(document.querySelector(${JSON.stringify('[data-side-chat-pane="' + targets[1] + '"]')})) &&
+          globalThis.__olyPanels.lastDrop?.via === "html5"
+        `));
+        dropVerified = true;
+      }
     }
     const result = {
       mode,
@@ -532,6 +592,8 @@ async function benchmark() {
       cadence,
       concurrentApproval,
       tooltipVerified,
+      dropVerified,
+      ...dragScans,
       rendererCount: pids.length,
       rendererRssMiB: rss / 1048576,
       ...(processMemory ? { processMemory } : {}),
@@ -570,6 +632,15 @@ try {
   throw error;
 } finally {
   rpc?.close();
+  if (cdp && desktop?.exitCode === null) {
+    // Let Electron release its children and profile before the owned-tree fallback.
+    const exited = once(desktop, "exit", { signal: AbortSignal.timeout(5000) }).catch(() => {});
+    void cdp.call("Browser.close").catch(() => {});
+    await exited;
+  }
   cdp?.close();
+  console.log("Closing benchmark sandbox");
   sb.close();
+  console.log("Benchmark sandbox closed");
+  setTimeout(() => console.warn("UI driver still active after teardown", process.getActiveResourcesInfo()), 15000).unref();
 }

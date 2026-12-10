@@ -113,7 +113,9 @@ function install(tracing) {
         )) - started
       );
     },
-    armSwitch(id) {
+    async armSwitch(id) {
+      // The sidebar can remount a row between switches; timing starts at its actual click.
+      if (!row(id)) await frames(() => row(id), "sidebar target " + id);
       const el = row(id);
       if (!el) throw Error("Missing sidebar target " + id);
       el.scrollIntoView({ block: "nearest", behavior: "instant" });
