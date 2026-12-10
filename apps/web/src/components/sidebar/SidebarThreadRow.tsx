@@ -911,7 +911,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt);
   const isSelected = useThreadSelectionStore((state) => state.selectedThreadKeys.has(threadKey));
   const runningTerminalIds = useThreadRunningTerminalIds({
-    environmentId: thread.environmentId,
+    // chronos: a windowed card's placeholder has no terminal indicator or visible hover card.
+    environmentId: props.windowCard && variant === "card" && !leased ? null : thread.environmentId,
     threadId: thread.id,
   });
   const terminalStatus = terminalStatusFromRunningIds(runningTerminalIds, messages);

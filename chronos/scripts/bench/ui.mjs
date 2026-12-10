@@ -387,10 +387,23 @@ async function benchmark() {
       const usage = await page("Runtime.getHeapUsage");
       const dom = await page("Memory.getDOMCounters");
       assert(usage.usedSize > 0 && usage.totalSize >= usage.usedSize && dom.nodes > 0);
+      // Sample the mounted registry after timing and GC, including in packages built before this probe.
+      const terminalThreadViews = await evaluate(`(() => {
+        const row = document.querySelector("[data-sidebar-row]");
+        const key = row && Object.keys(row).find(key => key.startsWith("__reactFiber$"));
+        for (let fiber = key && row[key]; fiber; fiber = fiber.return) {
+          const value = fiber.memoizedProps?.value;
+          if (typeof value?.getNodes !== "function") continue;
+          return Array.from(value.getNodes().keys())
+            .filter(atom => atom.label?.[0]?.startsWith("web-known-terminal-sessions:")).length;
+        }
+        return null;
+      })()`);
       retainedHeap = {
         usedMiB: usage.usedSize / 1048576,
         capacityMiB: usage.totalSize / 1048576,
         embedderMiB: usage.embedderHeapUsedSize / 1048576,
+        terminalThreadViews,
         ...dom,
       };
     }
