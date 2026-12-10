@@ -92,17 +92,6 @@ try {
     });
     if (claudeExperiment === "smol") env.BUN_OPTIONS = "--smol";
     if (claudeExperiment === "gc") env.BUN_JSC_aggressiveHeapThresholdInMB = "64";
-    if (process.env.BENCH_CLAUDE_MEMORY_PROFILE) {
-      assert.equal(scenario, "claudeAgent");
-      const profiles = {
-        default: {},
-        "on-demand": { MIMALLOC_EAGER_COMMIT: "0" },
-        purge: { MIMALLOC_PURGE_DELAY: "0" },
-      };
-      const profile = process.env.BENCH_CLAUDE_MEMORY_PROFILE;
-      assert(Object.hasOwn(profiles, profile));
-      Object.assign(env, profiles[profile]);
-    }
     if (idleExperiment) {
       env.CHRONOS_TRACE_IDLE_UNLOAD = "1";
       // Simulate the threshold crossing without starving the VM or changing OS state.
