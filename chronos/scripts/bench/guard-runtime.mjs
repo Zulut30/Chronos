@@ -98,7 +98,6 @@ try {
         default: {},
         "on-demand": { MIMALLOC_EAGER_COMMIT: "0" },
         purge: { MIMALLOC_PURGE_DELAY: "0" },
-        gc: { BUN_JSC_aggressiveHeapThresholdInMB: "64" },
       };
       const profile = process.env.BENCH_CLAUDE_MEMORY_PROFILE;
       assert(Object.hasOwn(profiles, profile));

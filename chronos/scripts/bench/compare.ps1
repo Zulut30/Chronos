@@ -54,7 +54,7 @@ foreach ($pass in 1..3) {
     New-Item -ItemType Directory -Force $out | Out-Null
     switch ($env:SUITE) {
       'claude-memory' {
-        $profiles = @('default','on-demand','purge','gc')
+        $profiles = @('default','on-demand','purge')
         if ($pass % 2 -eq 0) { [array]::Reverse($profiles) }
         foreach ($profile in $profiles) {
           $env:BENCH_CLAUDE_MEMORY_PROFILE = $profile
