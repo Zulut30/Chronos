@@ -431,7 +431,12 @@ async function benchmark() {
       const speed = globalThis.__olySpeed;
       const turns = Array.from(speed.turns.values());
       return {
-        speedObserved: { frames: speed.frames, parsed: speed.parsed, turns: turns.length, items: speed.items.size, rateThreads: speed.textPts.size, error: speed.err ?? null },
+        speedObserved: {
+          frames: speed.frames, parsed: speed.parsed, turns: turns.length, items: speed.items.size,
+          rateThreads: speed.textPts.size, error: speed.err ?? null,
+          ownParses: speed.parsed - (speed.shared ?? 0),
+          coreParses: globalThis.__olyCore?.stats.inParsed ?? 0,
+        },
         liveSpeedPoints: ids.filter(id => (globalThis.__olySpeed.textPts.get(id)?.length ?? 0) > 1).length,
         budgets: ids.map(id => globalThis.__olyBudget.total(id,${JSON.stringify(environment)})),
         speedSamples: ids.filter((_, index) => Object.values(speed.S.m.bench?.x ?? {}).some(bucket => bucket.t.some(([tokens, ms]) => tokens === 501 + index && ms > 1500))).length,
