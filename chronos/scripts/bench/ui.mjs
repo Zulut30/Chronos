@@ -305,6 +305,21 @@ async function benchmark() {
           (i) => i.type === "assistant_message" && i.text?.includes("MARK_"),
         ),
       );
+    if (rows === 1000) {
+      await evaluate(`(() => {
+        const original = document.querySelectorAll;
+        let passes = 0;
+        document.querySelectorAll = function(selector) {
+          if (selector === "[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])") passes++;
+          return original.call(this, selector);
+        };
+        window.finishSidebarScanCount = () => {
+          delete document.querySelectorAll;
+          delete window.finishSidebarScanCount;
+          return passes;
+        };
+      })()`);
+    }
     const sample = await measureUi({
       page,
       evaluate,
@@ -319,6 +334,7 @@ async function benchmark() {
         ),
     });
     const after = await perf();
+    const documentDragScans = rows === 1000 ? await evaluate("window.finishSidebarScanCount()") : undefined;
     if (process.env.BENCH_UI_TRACE) {
       await cdp.call("Tracing.end");
       const handle = await Promise.race([
@@ -527,7 +543,7 @@ async function benchmark() {
         const row = document.querySelector(${JSON.stringify(selector)});
         const box = row.getBoundingClientRect();
         const x = box.left + 12, y = box.top + box.height / 2;
-        return row.contains(document.elementFromPoint(x, y)) && { x, y };
+        return (!globalThis.__olyPanels || row.draggable) && row.contains(document.elementFromPoint(x, y)) && { x, y };
       })()`));
       await page("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
       await wait("thread details after revealing its row", () => evaluate(`
@@ -550,6 +566,7 @@ async function benchmark() {
       cadence,
       concurrentApproval,
       tooltipVerified,
+      documentDragScans,
       rendererCount: pids.length,
       rendererRssMiB: rss / 1048576,
       ...(processMemory ? { processMemory } : {}),

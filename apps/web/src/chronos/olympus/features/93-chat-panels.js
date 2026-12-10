@@ -238,10 +238,14 @@ const CSS_TEXT=`
 function addCss(){if(document.getElementById('oly-panels-css'))return;const s=document.createElement('style');s.id='oly-panels-css';s.textContent=CSS_TEXT;(document.head||document.documentElement).appendChild(s)}
 
 /* ---------------- wiring ---------------- */
+const dragRowSelector='[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])';
+function markDragRows(root){
+ if(root.matches(dragRowSelector))root.setAttribute('draggable','true');
+ if(root.firstElementChild)for(const row of root.querySelectorAll(dragRowSelector))row.setAttribute('draggable','true');
+}
 let pending=false,routerSub=false;
 function tick(){pending=false;if(!document.body)return;
  try{
-  for(const row of document.querySelectorAll('[data-slot=sidebar] [data-thread-item] > [data-sidebar-row]:not([draggable])'))row.setAttribute('draggable','true');
   if(M){onRoute();injectMenu();decoratePanes();syncTabbar();
    if(!routerSub&&RT()?.subscribe){routerSub=true;try{RT().subscribe('onResolved',()=>{onRoute();syncTabbar()})}catch{}}}
  }catch(e){console.warn('oly panels tick',e)}}
@@ -255,6 +259,20 @@ const ready=Promise.all(Object.values(CH).map(f=>import(ASSETS+f))).then(([ent,r
  pruneSplit();schedule()}).catch(e=>console.warn('oly panels load',e));
 globalThis.__olyPanels={ready,openBeside,toggleSplit,toggleFollow,state:{P},lastDrop:null,get core(){return M}};
 // the former «Проекты» tree hid the native chat list through this class; make sure it is never left on
-const start=()=>{addCss();document.documentElement.classList.remove('oly-ptree-on');new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});schedule()};
+const start=()=>{
+ addCss();document.documentElement.classList.remove('oly-ptree-on');
+ markDragRows(document.body);
+ new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='attributes'){
+    if(record.attributeName==='draggable'){
+     if(record.target.matches(dragRowSelector))record.target.setAttribute('draggable','true');
+    }else markDragRows(record.target);
+   }else for(const node of record.addedNodes)if(node.nodeType===1&&node.isConnected)markDragRows(node);
+  }
+  if(records.some(record=>record.type==='childList'))schedule();
+ }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-slot','data-thread-item','data-sidebar-row','draggable']});
+ schedule();
+};
 document.body?start():addEventListener('DOMContentLoaded',start);
 }catch(e){console.warn('oly chat-panels',e)}})();

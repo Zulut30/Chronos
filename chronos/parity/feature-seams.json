@@ -691,7 +691,7 @@
     ]
   },
   "93-chat-panels.js": {
-    "sha256": "3216c563a87a3167b5c1c41c6ec75e980b807671211bde2bdb97b2f9e130ed0f",
+    "sha256": "da581b5627b05e1614238cfbda5497583cb521f263e48fbb43cf63d4ac5c17b6",
     "attributes": [
       "aria-label",
       "aria-pressed",
