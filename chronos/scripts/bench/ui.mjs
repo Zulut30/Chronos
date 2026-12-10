@@ -33,7 +33,7 @@ const proj = crypto.randomUUID();
 const targets = [crypto.randomUUID(), crypto.randomUUID()];
 const ids = Array.from({ length: n }, () => crypto.randomUUID());
 const stateFile = join(userdata, "server-runtime.json");
-let rpc, cdp, evaluate;
+let rpc, cdp, evaluate, desktop;
 async function benchmark() {
   let server, app;
   const launched = Date.now();
@@ -48,6 +48,7 @@ async function benchmark() {
       ],
       { ...env, T3CODE_PORT: String(listen) },
     );
+    desktop = app;
   } else {
     server = start(
       exe,
@@ -631,6 +632,15 @@ try {
   throw error;
 } finally {
   rpc?.close();
+  if (cdp && desktop?.exitCode === null) {
+    // Let Electron release its children and profile before the owned-tree fallback.
+    const exited = once(desktop, "exit", { signal: AbortSignal.timeout(5000) }).catch(() => {});
+    void cdp.call("Browser.close").catch(() => {});
+    await exited;
+  }
   cdp?.close();
+  console.log("Closing benchmark sandbox");
   sb.close();
+  console.log("Benchmark sandbox closed");
+  setTimeout(() => console.warn("UI driver still active after teardown", process.getActiveResourcesInfo()), 15000).unref();
 }
