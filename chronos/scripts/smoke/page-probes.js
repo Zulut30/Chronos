@@ -463,6 +463,38 @@
       return [...document.querySelectorAll("button[aria-pressed=true], button[data-pressed], button[aria-current=page]")].some(
         (button) => isElementVisible(button) && button.textContent.trim() === "Лимиты",
       );
+    case "seedSubagentsTab": {
+      const key = "t3code:right-panel-state:v2";
+      const saved = JSON.parse(localStorage.getItem(key) || '{"state":{}}');
+      saved.state.byThreadKey = {
+        ...saved.state.byThreadKey,
+        [arg.threadKey]: { isOpen: true, activeSurfaceId: "subagents", surfaces: [{ id: "subagents", kind: "subagents" }] },
+      };
+      localStorage.setItem(key, JSON.stringify(saved));
+      return true;
+    }
+    case "rightPanelHeader": {
+      const bar = document.querySelector("main[data-slot=sidebar-inset] [data-right-panel-tabbar]");
+      const bounds = bar.getBoundingClientRect();
+      const buttons = [...new Set([
+        ...bar.querySelectorAll("button"),
+        ...document.querySelectorAll("[data-workspace-titlebar-controls] button"),
+      ])].filter(isElementVisible).map(button => {
+        const { left, right, top, bottom } = button.getBoundingClientRect();
+        return { label: button.ariaLabel || button.textContent.trim(), left, right, top, bottom, inBar: bar.contains(button) };
+      }).filter(b => b.inBar || (b.left < bounds.right && b.right > bounds.left && b.top < bounds.bottom && b.bottom > bounds.top));
+      const overlaps = buttons.flatMap((b, i) => buttons.slice(i + 1)
+        .filter(c => b.left < c.right && c.left < b.right && b.top < c.bottom && c.top < b.bottom)
+        .map(c => [b.label, c.label]));
+      return {
+        tabs: [...bar.querySelectorAll("[data-active-tab]")].map(tab => tab.textContent.trim()),
+        groups: bar.querySelectorAll("[data-oly-tabctl]").length,
+        actions: [...bar.querySelectorAll("[data-oly-tabctl] button")].map(b => b.dataset.a),
+        outside: buttons.filter(b => b.left < bounds.left - 1 || b.right > bounds.right + 1).map(b => b.label),
+        overlaps,
+        clip: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, scale: 1 },
+      };
+    }
     case "olympusColors": {
       const root = document.documentElement;
       const style = getComputedStyle(root);

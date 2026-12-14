@@ -226,5 +226,23 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
   await verifyAnchors(ready, client, "picker");
   await verifyPickerContext(client);
   await press("Escape", 27);
-  return results;
+
+  // Restore a saved Subagents tab in the disposable thread, as on first launch after an update.
+  await client.probe("seedSubagentsTab", { threadKey: thread.slice(1).replace("/", ":") });
+  await client.send("Page.reload");
+  const follow = "[data-right-panel-tabbar] [data-oly-tabctl] button[data-a=follow]";
+  await wait({ allSelectors: [follow, "[data-right-panel-tab-list] [data-active-tab=true]"] });
+  // Each click synchronizes the controls again. The second restores the original preference.
+  await act({ type: "click", selector: follow });
+  await act({ type: "click", selector: follow });
+  await settle(client);
+  const header = await client.probe("rightPanelHeader");
+  const shot = await client.send("Page.captureScreenshot", { format: "png", clip: header.clip });
+  writeFileSync(join(folder, "right-panel-tabbar.png"), Buffer.from(shot.data, "base64"));
+  assert.deepEqual(header.tabs, ["Субагенты"]);
+  assert.equal(header.groups, 1, "Olympus tab controls after repeated synchronization");
+  assert.deepEqual(header.actions, ["split", "follow"]);
+  assert.deepEqual(header.outside, [], "buttons outside the right panel header");
+  assert.deepEqual(header.overlaps, [], "overlapping right panel header buttons");
+  return [...results, { name: "right-panel-tabbar", ...header }];
 }
