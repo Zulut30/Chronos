@@ -1,0 +1,14 @@
+{
+  "en": {
+    "settingTitle": "ChatGPT apps & plugins",
+    "settingDescription": "Use ChatGPT apps, connectors, and plugins (Gmail, Google Drive, GitHub, etc.) in Codex sessions when signed in with ChatGPT.",
+    "composerBadge": "App",
+    "composerFallbackDescription": "ChatGPT app"
+  },
+  "ru": {
+    "settingTitle": "Приложения и плагины ChatGPT",
+    "settingDescription": "Использовать приложения, коннекторы и плагины ChatGPT (Gmail, Google Drive, GitHub и др.) в сессиях Codex при входе через ChatGPT.",
+    "composerBadge": "Приложение",
+    "composerFallbackDescription": "Приложение ChatGPT"
+  }
+}

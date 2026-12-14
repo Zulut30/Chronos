@@ -770,6 +770,16 @@ export const CodexSettings = makeProviderSettingsSchema(
       Schema.withDecodingDefault(Effect.succeed(true)),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
+    // chronos: toggle ChatGPT apps, connectors, and plugins for Codex app-server sessions.
+    chatGptApps: Schema.Boolean.pipe(
+      Schema.withDecodingDefault(Effect.succeed(true)),
+      Schema.annotateKey({
+        title: "ChatGPT apps & plugins",
+        description:
+          "Use ChatGPT apps, connectors, and plugins (Gmail, Google Drive, GitHub, etc.) in Codex sessions when signed in with ChatGPT.",
+        providerSettingsForm: { control: "switch" },
+      }),
+    ),
     binaryPath: makeBinaryPathSetting("codex").pipe(
       Schema.annotateKey({
         title: "Binary path",
@@ -813,7 +823,8 @@ export const CodexSettings = makeProviderSettingsSchema(
     ),
   },
   {
-    order: ["binaryPath", "homePath", "shadowHomePath", "launchArgs"],
+    // chronos: keep ChatGPT apps toggle visible at the top of Codex runtime settings.
+    order: ["chatGptApps", "binaryPath", "homePath", "shadowHomePath", "launchArgs"],
   },
 );
 export type CodexSettings = typeof CodexSettings.Type;

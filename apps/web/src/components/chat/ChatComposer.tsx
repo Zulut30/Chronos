@@ -143,6 +143,8 @@ import { ComposerStashBadge } from "./ComposerStashBadge";
 import { ComposerStashMenu } from "./ComposerStashMenu";
 import { useComposerTriggerState } from "./useComposerTriggerState";
 import { useComposerMenuItems } from "./useComposerMenuItems";
+// chronos: format $app mention tokens when selecting a ChatGPT app in the composer.
+import { codexAppMentionSlug } from "../../chronos/codexApps/codexApps";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
 import {
   type QueuedAttachmentContextBinding,
@@ -1257,6 +1259,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const selectedProviderSkills = selectedProviderStatus
     ? resolveProviderSkillsForCwd(selectedProviderStatus, gitCwd)
     : NO_PROVIDER_SKILLS;
+  // chronos: callable ChatGPT apps from the active Codex provider snapshot.
+  const selectedProviderApps = selectedProviderStatus?.apps;
   const selectedProviderSlashCommands = selectedProviderStatus
     ? resolveProviderSlashCommandsForCwd(selectedProviderStatus, gitCwd)
     : NO_PROVIDER_SLASH_COMMANDS;
@@ -1468,6 +1472,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     slashCommandAtPromptStart,
     selectedProvider,
     selectedProviderSkills,
+    selectedProviderApps,
     selectedProviderSlashCommands,
     showSkillsInSlashMenu: settings.showSkillsInSlashMenu,
     workspaceSkillsScanning,
@@ -2577,6 +2582,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     }
     if (item.type === "skill") {
       const replacement = `$${item.skill.name} `;
+      const replacementRangeEnd = extendReplacementRangeForTrailingSpace(
+        snapshot.value,
+        trigger.rangeEnd,
+        replacement,
+      );
+      const applied = applyPromptReplacement(trigger.rangeStart, replacementRangeEnd, replacement, {
+        expectedText: snapshot.value.slice(trigger.rangeStart, replacementRangeEnd),
+      });
+      if (applied) {
+        setComposerHighlightedItemId(null);
+      }
+      return;
+    }
+    // chronos: insert $slug mention when selecting a ChatGPT app from the $ menu.
+    if (item.type === "app") {
+      const replacement = `$${codexAppMentionSlug(item.app.name, item.app.id)} `;
       const replacementRangeEnd = extendReplacementRangeForTrailingSpace(
         snapshot.value,
         trigger.rangeEnd,

@@ -4,6 +4,7 @@ import type {
   ModelCapabilities,
   RuntimeMode,
   ServerProvider,
+  ServerProviderApp,
   ServerProviderAuth,
   ServerProviderSkill,
   ServerProviderSlashCommand,
@@ -296,6 +297,8 @@ export function buildServerProvider(input: {
   updateRequiredModels?: ReadonlyArray<ServerProviderUpdateRequiredModel>;
   slashCommands?: ReadonlyArray<ServerProviderSlashCommand>;
   skills?: ReadonlyArray<ServerProviderSkill>;
+  // chronos: optional list of callable ChatGPT apps for Codex.
+  apps?: ReadonlyArray<ServerProviderApp>;
   probe: ProviderProbeResult;
 }): ServerProviderDraft {
   const versionAdvisory = input.driver
@@ -335,6 +338,8 @@ export function buildServerProvider(input: {
       : {}),
     slashCommands: [...(input.slashCommands ?? [])],
     skills: [...(input.skills ?? [])],
+    // chronos: carry ChatGPT apps on Codex provider snapshots when present.
+    ...(input.apps !== undefined ? { apps: [...input.apps] } : {}),
     ...(input.probe.usageLimits ? { usageLimits: input.probe.usageLimits } : {}),
     ...(versionAdvisory ? { versionAdvisory } : {}),
   };

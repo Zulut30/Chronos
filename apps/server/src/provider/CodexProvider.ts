@@ -25,6 +25,7 @@ import type {
   CodexSettings,
   CustomModelSetting,
   ServerProvider,
+  ServerProviderApp,
   ServerProviderState,
   ModelCapabilities,
   ProviderOptionDescriptor,
@@ -59,6 +60,8 @@ import {
 } from "./codexUsageLimits.ts";
 // chronos: avoid spawning a POSIX process-group probe on Windows.
 import { groupProbeArgs } from "../chronos/codexProcessGroup.ts";
+// chronos: discover installed ChatGPT apps from Codex app-server.
+import { probeCodexInstalledApps } from "../chronos/codexChatGptApps.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import packageJson from "../../package.json" with { type: "json" };
 const isCodexAppServerSpawnError = Schema.is(CodexErrors.CodexAppServerSpawnError);
@@ -168,6 +171,8 @@ export interface CodexAppServerProviderSnapshot {
   readonly daybreakEnabled?: boolean | undefined;
   readonly cyberAccessProgramsUnavailable?: boolean | undefined;
   readonly skills: ReadonlyArray<ServerProviderSkill>;
+  // chronos: callable ChatGPT apps discovered during provider probe.
+  readonly apps?: ReadonlyArray<ServerProviderApp> | undefined;
 }
 
 const REASONING_EFFORT_LABELS: Readonly<Record<string, string>> = {
@@ -649,6 +654,8 @@ export const withCodexAppServerClient = Effect.fn("withCodexAppServerClient")(fu
   readonly launchArgs?: string | undefined;
   readonly cwd: string;
   readonly environment?: NodeJS.ProcessEnv | undefined;
+  // chronos: pass ChatGPT apps/plugins feature toggle to app-server launch args.
+  readonly chatGptApps?: boolean | undefined;
 }) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const environment = yield* codexProcessEnvironment(input);
@@ -741,6 +748,8 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
   readonly cwd: string;
   readonly environment?: NodeJS.ProcessEnv;
   readonly skipNativeUsage?: boolean;
+  // chronos: toggle ChatGPT apps discovery and app-server feature flags.
+  readonly chatGptApps?: boolean;
   readonly startupWorkScope: Scope.Scope;
 }) {
   const spawnedAtMs = DateTime.toEpochMillis(yield* DateTime.now);
@@ -778,7 +787,7 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
 
   // Optional discovery must finish before the outer timeout can discard the account result.
   const deadlineMs = spawnedAtMs + input.probeTimeoutMs - CODEX_DISCOVERY_MARGIN_MS;
-  const [skillsResponse, models, { config, nativeUsage, rateLimits }] = yield* Effect.all(
+  const [skillsResponse, models, { config, nativeUsage, rateLimits }, apps] = yield* Effect.all(
     [
       withCodexDiscoveryDeadline(client.request("skills/list", { cwds: [input.cwd] }), deadlineMs),
       accountResponse.account?.type === "chatgpt"
@@ -814,6 +823,12 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
           );
         }),
       ),
+      // chronos: discover callable ChatGPT apps in parallel when signed in with ChatGPT.
+      probeCodexInstalledApps({
+        client,
+        enabled: accountResponse.account?.type === "chatgpt" && input.chatGptApps !== false,
+        deadlineMs,
+      }),
     ],
     { concurrency: "unbounded" },
   );
@@ -833,6 +848,8 @@ const probeCodexAppServerProvider = Effect.fn("probeCodexAppServerProvider")(fun
       accountResponse.account?.type === "apiKey" &&
       (config === undefined || cyberAccess?.features?.api_key_cyber_access_programs === false),
     skills: skillsResponse ? parseCodexSkillsListResponse(skillsResponse, input.cwd) : [],
+    // chronos: expose discovered ChatGPT apps on the provider snapshot.
+    apps,
   } satisfies CodexAppServerProviderSnapshot;
 });
 
@@ -880,11 +897,15 @@ export const resolveCodexAppServerArgs = Effect.fn("resolveCodexAppServerArgs")(
   readonly launchArgs?: string | undefined;
   readonly cwd: string;
   readonly environment?: NodeJS.ProcessEnv | undefined;
+  // chronos: optional ChatGPT apps/plugins toggle forwarded to codexAppServerArgs.
+  readonly chatGptApps?: boolean | undefined;
 }) {
   const version = codexUsesStrictConfig(input.launchArgs)
     ? yield* probeCodexCliVersion(input)
     : undefined;
-  return codexAppServerArgs(input.launchArgs, version);
+  return codexAppServerArgs(input.launchArgs, version, {
+    ...(input.chatGptApps === undefined ? {} : { chatGptApps: input.chatGptApps }),
+  });
 });
 
 export const probeCodexSkillsForCwd = Effect.fn("probeCodexSkillsForCwd")(function* (input: {
@@ -1191,6 +1212,8 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
     readonly cwd: string;
     readonly environment?: NodeJS.ProcessEnv;
     readonly skipNativeUsage?: boolean;
+    // chronos: pass ChatGPT apps toggle to the status probe.
+    readonly chatGptApps?: boolean;
     readonly startupWorkScope: Scope.Scope;
   }) => Effect.Effect<
     CodexAppServerProviderSnapshot,
@@ -1238,6 +1261,8 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
     cwd: process.cwd(),
     environment: resolvedEnvironment,
     ...(managedAuth ? { skipNativeUsage: true } : {}),
+    // chronos: forward Codex ChatGPT apps setting into the probe app-server.
+    chatGptApps: codexSettings.chatGptApps,
     // The provider's scope, not the probe's: it outlives this check and closes on shutdown.
     startupWorkScope: yield* Scope.Scope,
   }).pipe(
@@ -1336,6 +1361,8 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
       (models) => applyConfiguredCodexCyberAccess(models, snapshot),
     ),
     skills: snapshot.skills,
+    // chronos: publish discovered ChatGPT apps on the Codex provider snapshot.
+    ...(snapshot.apps !== undefined ? { apps: snapshot.apps } : {}),
     slashCommands: CODEX_SLASH_COMMANDS,
     probe: {
       installed: true,

@@ -338,9 +338,12 @@ export const makeManagedCodexProvider = Effect.fn("makeManagedCodexProvider")(fu
   // Launch settings bind the refresh command to the signed-in profile. The registry
   // already wraps openSession in withAccess, so resolve without re-entering it.
   const models = snapshot.getSnapshot.pipe(Effect.map((value) => value.models));
+  // chronos: expose discovered ChatGPT apps on managed Codex adapter too.
+  const apps = snapshot.getSnapshot.pipe(Effect.map((value) => value.apps ?? []));
   const orchestrationAdapter = yield* createCodexAdapterV2(input, {
     onUsageLimits: (update) => snapshot.applyUsageLimits(update),
     models,
+    apps,
     resolveRuntime: runtime.resolve,
   }).pipe(
     Effect.mapError(

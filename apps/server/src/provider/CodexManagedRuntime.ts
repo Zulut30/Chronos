@@ -130,6 +130,8 @@ export const makeCodexManagedRuntime = Effect.fn("makeCodexManagedRuntime")(func
     return {
       config: decodeSettings({
         enabled: options.enabled,
+        // chronos: preserve Codex ChatGPT apps/plugins toggle on managed runtime config.
+        chatGptApps: options.config.chatGptApps,
         setupMode: "managed",
         binaryPath: executable.executablePath,
         homePath,

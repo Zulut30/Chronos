@@ -1,5 +1,7 @@
 import { tokenizeCliArgs } from "@t3tools/shared/cliArgs";
 import { compareSemverVersions, parseSemver } from "@t3tools/shared/semver";
+// chronos: feature flags for ChatGPT apps/connectors/plugins in Codex app-server sessions.
+import { codexChatGptAppsFeatureArgs } from "../chronos/codexChatGptApps.ts";
 
 const T3CODE_CODEX_LAUNCH_ARGS_ENV = "T3CODE_CODEX_LAUNCH_ARGS";
 
@@ -16,7 +18,12 @@ const codexLaunchArgv = (launchArgs?: string): ReadonlyArray<string> => tokenize
 export const codexUsesStrictConfig = (launchArgs?: string) =>
   codexLaunchArgv(launchArgs).includes("--strict-config");
 
-export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: string | null) => {
+export const codexAppServerArgs = (
+  launchArgs?: string,
+  strictConfigVersion?: string | null,
+  // chronos: optional toggle for ChatGPT apps/connectors/plugins in app-server sessions.
+  options?: { readonly chatGptApps?: boolean | undefined },
+) => {
   const args = codexLaunchArgv(launchArgs);
   // Strict config rejects this key before Codex 0.154. Leave unknown versions untouched.
   const setUnloadDelay =
@@ -24,7 +31,15 @@ export const codexAppServerArgs = (launchArgs?: string, strictConfigVersion?: st
     (strictConfigVersion != null &&
       parseSemver(strictConfigVersion) !== null &&
       compareSemverVersions(strictConfigVersion, "0.154.0") >= 0);
-  return ["app-server", ...(setUnloadDelay ? ["-c", "thread_unload_delay_secs=0"] : []), ...args];
+  // chronos: apply ChatGPT apps/plugins flags before user launch args so explicit overrides still win.
+  const chatGptAppsArgs =
+    options?.chatGptApps === undefined ? [] : codexChatGptAppsFeatureArgs(options.chatGptApps);
+  return [
+    "app-server",
+    ...(setUnloadDelay ? ["-c", "thread_unload_delay_secs=0"] : []),
+    ...chatGptAppsArgs,
+    ...args,
+  ];
 };
 
 interface LaunchArgFilter {

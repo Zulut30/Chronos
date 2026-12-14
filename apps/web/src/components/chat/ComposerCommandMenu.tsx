@@ -12,6 +12,7 @@ import {
   type ProviderInstanceId,
   type PullRequestContextMetadata,
   type ScopedThreadRef,
+  type ServerProviderApp,
   type ServerProviderSkill,
   type ServerProviderSlashCommand,
 } from "@t3tools/contracts";
@@ -24,7 +25,10 @@ import {
   UserRoundIcon,
   type LucideIcon,
 } from "lucide-react";
-import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { msg, useGT, useLocale, useMessages, type Msg } from "gt-react";
+// chronos: render ChatGPT app icons and EN/RU badge in composer suggestions.
+import { CodexAppIcon } from "../../chronos/codexApps/CodexAppIcon";
+import { codexAppsCopy } from "../../chronos/codexApps/codexApps";
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../composer-logic";
@@ -69,6 +73,15 @@ export type ComposerCommandItem =
       type: "skill";
       provider: ProviderDriverKind;
       skill: ServerProviderSkill;
+      label: string;
+      description: string;
+    }
+  // chronos: ChatGPT app/connector suggestion in the $ mention menu.
+  | {
+      id: string;
+      type: "app";
+      provider: ProviderDriverKind;
+      app: ServerProviderApp;
       label: string;
       description: string;
     }
@@ -297,6 +310,8 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
   onSelect: (item: ComposerCommandItem) => void;
 }) {
   const m = useMessages();
+  // chronos: locale for ChatGPT app badge copy in composer menu.
+  const locale = useLocale();
   const skillSourceKind =
     props.item.type === "skill" ? resolveProviderSkillSourceKind(props.item.skill) : null;
   const isSlashSkill =
@@ -368,6 +383,10 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
           iconClassName="size-4"
         />
       ) : null}
+      {/* chronos: icon for ChatGPT app suggestions */}
+      {props.item.type === "app" ? (
+        <CodexAppIcon app={props.item.app} theme={props.resolvedTheme} />
+      ) : null}
       {pullRequestPresentation ? (
         <pullRequestPresentation.Icon
           role="img"
@@ -405,6 +424,13 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
             kind={skillSourceKind}
             showSkillSuffix={props.triggerKind === "skill"}
           />
+        ) : null}
+        {/* chronos: badge distinguishing ChatGPT apps from workspace skills */}
+        {props.item.type === "app" ? (
+          <Badge className="ms-auto" variant="secondary">
+            <BlocksIcon aria-hidden="true" className="text-current" />
+            {codexAppsCopy(locale).composerBadge}
+          </Badge>
         ) : null}
       </span>
     </CommandItem>

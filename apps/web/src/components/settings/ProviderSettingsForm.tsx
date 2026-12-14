@@ -12,7 +12,9 @@ import {
   type ProviderSettingsFormSchemaAnnotation,
   type SecretReference,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, type Msg } from "gt-react";
+import { msg, T, useGT, useLocale, useMessages, type Msg } from "gt-react";
+// chronos: localize Codex ChatGPT apps setting label/description without touching upstream GT catalogs.
+import { localizeCodexAppsField } from "../../chronos/codexApps/codexApps";
 import { PlusIcon, XIcon } from "lucide-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -966,7 +968,11 @@ export function ProviderSettingsForm({
   environmentId,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve);
+  // chronos: apply EN/RU copy for Chronos Codex settings fields.
+  const locale = useLocale();
+  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve).map((field) =>
+    localizeCodexAppsField(field, locale),
+  );
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
     readProviderConfigString(value, "source") === "local";

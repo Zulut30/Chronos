@@ -282,6 +282,10 @@ export const CodexDriver: ProviderDriver<
         models: Effect.suspend(() => snapshot.getSnapshot).pipe(
           Effect.map((value) => value.models),
         ),
+        // chronos: expose discovered ChatGPT apps to the Codex adapter for mentions and tool display.
+        apps: Effect.suspend(() => snapshot.getSnapshot).pipe(
+          Effect.map((value) => value.apps ?? []),
+        ),
         compatibility: installation.compatibility,
       },
     ).pipe(
