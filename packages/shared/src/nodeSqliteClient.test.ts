@@ -338,21 +338,33 @@ it.effect("notifies the checkpoint worker once per 50 ms window, including the t
     );
     yield* Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      using notifications = vi.spyOn(checkpointWorkers.at(-1)!, "postMessage");
+      // chronos: checkpoint worker spawns lazily when the first 50 ms window fires.
+      let spy: ReturnType<typeof vi.spyOn> | undefined;
+      const onCheckpointWorker = (worker: NodeWorkerThreads.Worker) => {
+        spy = vi.spyOn(worker, "postMessage");
+      };
+      checkpointWaiters.push(onCheckpointWorker);
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          const i = checkpointWaiters.indexOf(onCheckpointWorker);
+          if (i >= 0) checkpointWaiters.splice(i, 1);
+          spy?.mockRestore();
+        }),
+      );
       for (let write = 0; write < 20; write++) {
         yield* sql`UPDATE counters SET value = ${write} WHERE id = 1`;
       }
       // The first reply opened one window, and the other replies share its timer.
-      assert.equal(notifications.mock.calls.length, 0);
+      assert.equal(spy?.mock.calls.length ?? 0, 0);
       vi.advanceTimersByTime(49);
-      assert.equal(notifications.mock.calls.length, 0);
+      assert.equal(spy?.mock.calls.length ?? 0, 0);
       // A reply at 49 ms must not push the deadline out: a debounced timer would fire at 99 ms.
       yield* sql`UPDATE counters SET value = 20 WHERE id = 1`;
       vi.advanceTimersByTime(1);
-      assert.equal(notifications.mock.calls.length, 1);
+      assert.equal(spy?.mock.calls.length ?? 0, 1);
       yield* sql`UPDATE counters SET value = 21 WHERE id = 1`;
       vi.advanceTimersByTime(50);
-      assert.equal(notifications.mock.calls.length, 2);
+      assert.equal(spy?.mock.calls.length ?? 0, 2);
     }).pipe(Effect.provide(SqliteClient.layer({ filename, writerWorker: true })));
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
