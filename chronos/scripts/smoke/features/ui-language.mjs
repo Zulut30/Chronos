@@ -66,34 +66,15 @@ export async function check({ client, opts, viewport }) {
     const [title, detail] = locale === "ru"
       ? ["Обновления недоступны", "Автообновление отключено параметром T3CODE_DISABLE_AUTO_UPDATE."]
       : ["Updates unavailable", "Automatic updates are disabled by T3CODE_DISABLE_AUTO_UPDATE."];
-    let point;
-    await until(locale + " update button", async () => {
-      point = await evaluate(`(() => {
-        const button = document.querySelector('[data-app-sidebar] button[aria-label*="T3CODE_DISABLE_AUTO_UPDATE"]');
-        if (!button?.checkVisibility()) return null;
-        const r = button.getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2, label: button.getAttribute("aria-label") };
-      })()`);
-      return point;
-    }).catch(async error => {
-      const buttons = await evaluate(`Array.from(document.querySelectorAll('[data-slot=sidebar-footer] button[aria-label]'),
-        button => button.getAttribute("aria-label"))`);
-      await route("/settings/providers");
-      const providers = await evaluate(`Array.from(document.querySelectorAll('[data-slot=settings-row]:has(button[aria-pressed])'), row => ({
-        name: row.querySelector("button[aria-pressed]").ariaLabel,
-        enabled: row.querySelector("[role=switch]")?.ariaChecked,
-        version: row.querySelector("code")?.textContent,
-        advisory: row.querySelector("button[aria-haspopup]")?.ariaLabel,
-      }))`);
-      throw Error(error.message + " Footer: " + JSON.stringify(buttons) + " Providers: " + JSON.stringify(providers), { cause: error });
-    });
-    assert.ok(point.label.includes(title) && point.label.includes(detail), point.label);
-    await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: point.x, y: point.y });
+    const previousPath = await evaluate("window.__TSR_ROUTER__?.state.location.pathname ?? '/'");
+    await route("/settings/about");
     try {
-      await until(locale + " update tooltip", () => evaluate(`Array.from(document.querySelectorAll('[data-slot="tooltip-popup"]'))
-        .some(el => el.checkVisibility() && el.textContent.includes(${JSON.stringify(title)}) && el.textContent.includes(${JSON.stringify(detail)}))`));
+      await until(locale + " update notice", () => evaluate(`(() => {
+        const text = document.querySelector('#app-version')?.textContent ?? '';
+        return text.includes(${JSON.stringify(detail)});
+      })()`));
     } finally {
-      await client.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+      if (previousPath !== "/settings/about") await route(previousPath);
     }
     return { title, detail };
   }

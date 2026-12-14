@@ -45,7 +45,7 @@ export async function verifySidebarFooter(client, { verify = true, capture } = {
     const buttons = [...footer.querySelectorAll("button")].filter(b => b.checkVisibility() && b.getClientRects().length)
       .map(b => {
         const r = b.getBoundingClientRect();
-        return { label: b.getAttribute("aria-label") || b.title || b.innerText, pressureNotice: Boolean(pressureNotice?.contains(b)),
+        return { label: b.getAttribute("aria-label") || b.title || b.innerText, pressureNotice: Boolean(b.hasAttribute("data-host-pressure") || pressureNotice?.contains(b)),
           left:r.left, right:r.right, top:r.top, bottom:r.bottom };
       });
     return { dark:document.documentElement.classList.contains("dark"), theme:document.documentElement.dataset.themeId,
