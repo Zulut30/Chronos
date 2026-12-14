@@ -486,8 +486,13 @@
       const overlaps = buttons.flatMap((b, i) => buttons.slice(i + 1)
         .filter(c => b.left < c.right && c.left < b.right && b.top < c.bottom && c.top < b.bottom)
         .map(c => [b.label, c.label]));
+      const title = bar.querySelector("[data-active-tab=true] button[aria-pressed=true]");
+      const titleRect = title?.getBoundingClientRect();
       return {
         tabs: [...bar.querySelectorAll("[data-active-tab]")].map(tab => tab.textContent.trim()),
+        titleClickable: Boolean(titleRect?.width && title.contains(document.elementFromPoint(
+          titleRect.x + titleRect.width / 2, titleRect.y + titleRect.height / 2,
+        ))),
         groups: bar.querySelectorAll("[data-oly-tabctl]").length,
         actions: [...bar.querySelectorAll("[data-oly-tabctl] button")].map(b => b.dataset.a),
         outside: buttons.filter(b => b.left < bounds.left - 1 || b.right > bounds.right + 1).map(b => b.label),
