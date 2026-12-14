@@ -75,6 +75,7 @@ import {
 import { handleSettingsSectionKeyDown } from "./settingsSectionNavigation";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { useOlympusSettingsNav } from "../../chronos/olympus/settingsNavigation";
+import { settingsPanels } from "../../chronos/olympus/settingsPanels";
 
 const SnapShotIcon = createLucideIcon("snap-shot", [
   [
@@ -240,6 +241,8 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
   // The narrow nav collapses to an icon strip with no room for results.
   if (isNarrow && isSearching && !compactSearchOpen) clearSearch();
   const handleSearchResultClick = (item: SettingsSearchItem) => {
+    // chronos(olympus): Olympus panels open through injected nav buttons that only mount when search closes.
+    if (settingsPanels.some((panel) => panel.id === item.id)) clearSearch();
     setCompactSearchOpen(false);
     const targetId = item.targetId ?? item.id;
     revealSettingsSearchTarget(targetId);

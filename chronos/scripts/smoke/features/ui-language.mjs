@@ -111,6 +111,10 @@ export async function check({ client, opts, viewport }) {
         await key("Enter", 13);
         await until("language picker from " + query, () => evaluate(
           "window.__TSR_ROUTER__?.state.location.pathname === '/settings/general' && !!document.querySelector('#language [data-ui-language-picker]')"));
+        if (await evaluate(`Boolean(document.querySelector(${JSON.stringify(search)})?.value)`)) {
+          await click(search);
+          await key("Escape", 27);
+        }
       }
       await click("[data-ui-language-picker]");
       await until("long language name", () => evaluate("!!document.querySelector('[data-ui-language=pt-BR]')"));

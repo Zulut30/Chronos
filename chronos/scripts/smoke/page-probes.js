@@ -460,7 +460,7 @@
     }
 
     case "limitsSelected":
-      return [...document.querySelectorAll("button[aria-pressed=true], button[data-pressed]")].some(
+      return [...document.querySelectorAll("button[aria-pressed=true], button[data-pressed], button[aria-current=page]")].some(
         (button) => isElementVisible(button) && button.textContent.trim() === "Лимиты",
       );
     case "olympusColors": {

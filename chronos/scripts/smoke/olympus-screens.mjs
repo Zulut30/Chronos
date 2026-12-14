@@ -176,7 +176,7 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
       await wait(screen.waitFor);
       if (id === "usage") {
         await act({ type: "click", selector: "button", text: "Лимиты" });
-        await wait({ assertions: [{ selector: "button[aria-pressed=true], button[data-pressed]", text: "Лимиты" }] });
+        await wait({ assertions: [{ selector: "button[aria-pressed=true], button[data-pressed], button[aria-current=page]", text: "Лимиты" }] });
         assert.ok(await client.probe("limitsSelected"), "limits view should be selected");
       }
       if (id === "home" && dark && process.platform === "darwin") {

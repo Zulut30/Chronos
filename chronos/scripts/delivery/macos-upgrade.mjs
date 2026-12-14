@@ -159,11 +159,12 @@ try {
   cdp.close();
   let nextObservation = Date.now() + 6000;
   const keychain = await until("new backend ready or verified Keychain authorization request", async () => {
+    if (Date.now() < nextObservation) return;
+    const prompt = await keychainObservation(newPid, newHash);
+    if (prompt) return prompt;
     const pid = await backendPid().catch(() => null);
     if (pid && pid !== oldBackendPid) return "ready";
-    if (Date.now() < nextObservation) return;
     nextObservation = Date.now() + 12000;
-    return keychainObservation(newPid, newHash);
   });
   let result = `Keychain requested authorization again (${keychain}). No consent was supplied.`;
   if (keychain === "ready") {

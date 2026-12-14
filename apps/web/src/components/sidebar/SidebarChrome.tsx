@@ -217,7 +217,11 @@ function SidebarUtilityItem({
   );
 }
 
-const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
+  isElectron,
+}: {
+  isElectron: boolean;
+}) {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
@@ -264,8 +268,12 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
   return (
     // Keep room for undo and updates at the minimum sidebar width.
+    // chronos(olympus): keep ul[data-sidebar=menu] a direct child of [data-slot=sidebar-footer] for 26-notifications.js.
     <SidebarMenu
-      className="flex-row flex-wrap items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6"
+      className={cn(
+        "flex-row flex-wrap items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6",
+        isElectron && "drag-region",
+      )}
       data-sidebar-utility-menu=""
     >
       {isOnUtilityPage ? (
@@ -338,9 +346,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
-      <div className={cn(isElectron && "drag-region")}>
-        <SidebarUtilityMenu />
-      </div>
+      <SidebarUtilityMenu isElectron={isElectron} />
     </SidebarFooter>
   );
 });

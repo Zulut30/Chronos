@@ -297,8 +297,8 @@
       "settleMs": 1000,
       "expect": [
         { "text": "Расход", "label": "Заголовок «Расход»" },
-        { "text": "Все окружения", "label": "Фильтр окружений" },
-        { "text": "Все провайдеры", "label": "Фильтр провайдеров" }
+        { "selector": "nav button[aria-current='page']", "label": "Активная вкладка расхода" },
+        { "text": "Лимиты", "label": "Вкладка «Лимиты»" }
       ],
       "maskSelectors": [
         "[role='dialog'] .tabular-nums",
