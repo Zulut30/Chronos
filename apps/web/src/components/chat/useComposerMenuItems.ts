@@ -1,4 +1,6 @@
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, useGT, useLocale, useMessages } from "gt-react";
+// chronos: suggest installed ChatGPT apps alongside Codex skills on the $ trigger.
+import { codexAppsCopy, searchProviderApps } from "../../chronos/codexApps/codexApps";
 import {
   legacyThreadPullRequestKey,
   threadPullRequestKeyOf,
@@ -86,6 +88,8 @@ export function useComposerMenuItems({
   slashCommandAtPromptStart,
   selectedProvider,
   selectedProviderSkills,
+  // chronos: optional list of installed ChatGPT apps for the active Codex provider.
+  selectedProviderApps,
   selectedProviderSlashCommands,
   showSkillsInSlashMenu,
   workspaceSkillsScanning,
@@ -107,6 +111,7 @@ export function useComposerMenuItems({
   readonly slashCommandAtPromptStart: boolean;
   readonly selectedProvider: ProviderDriverKind;
   readonly selectedProviderSkills: ServerProvider["skills"];
+  readonly selectedProviderApps?: ServerProvider["apps"] | undefined;
   readonly selectedProviderSlashCommands: ServerProvider["slashCommands"];
   readonly showSkillsInSlashMenu: boolean;
   readonly workspaceSkillsScanning: boolean;
@@ -117,6 +122,7 @@ export function useComposerMenuItems({
   };
 }) {
   const gt = useGT();
+  const locale = useLocale();
   const messages = useMessages();
   // Thread mentions rank by recency as of when the composer mounted.
   const [now] = useState(() => Date.now());
@@ -354,7 +360,10 @@ export function useComposerMenuItems({
       return dedupeSlashMenuItems(searchSlashCommandItems(slashCommandItems, query));
     }
     if (composerTrigger.kind === "skill") {
-      return searchProviderSkills(selectedProviderSkills, composerTrigger.query).map((skill) => ({
+      const skillItems: ComposerCommandItem[] = searchProviderSkills(
+        selectedProviderSkills,
+        composerTrigger.query,
+      ).map((skill) => ({
         id: `skill:${selectedProvider}:${skill.name}`,
         type: "skill" as const,
         provider: selectedProvider,
@@ -365,6 +374,20 @@ export function useComposerMenuItems({
           skill.description ??
           (skill.scope ? gt`${{ scope: skill.scope }} skill` : gt`Run provider skill`),
       }));
+      // chronos: include callable ChatGPT apps under the $ mention trigger.
+      const fallbackAppDescription = codexAppsCopy(locale).composerFallbackDescription;
+      const appItems: ComposerCommandItem[] = searchProviderApps(
+        selectedProviderApps,
+        composerTrigger.query,
+      ).map((app) => ({
+        id: `app:${selectedProvider}:${app.id}`,
+        type: "app" as const,
+        provider: selectedProvider,
+        app,
+        label: app.name,
+        description: app.description ?? fallbackAppDescription,
+      }));
+      return [...skillItems, ...appItems];
     }
     if (
       composerTrigger.kind === "pull-request" &&

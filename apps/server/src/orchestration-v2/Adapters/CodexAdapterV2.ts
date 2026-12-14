@@ -55,6 +55,7 @@ import {
   ProviderDriverKind,
   ProviderMcpSignInError,
   ProviderSetupError,
+  type ServerProviderApp,
   type ServerProviderCompatibilityAdvisory,
   type ServerProviderModel,
   isDelegatedAppThread,
@@ -63,6 +64,8 @@ import {
 } from "@t3tools/contracts";
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
 import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
+// chronos: convert $app mentions in user messages to Codex UserInput mention items.
+import { extractCodexAppMentions } from "../../chronos/codexChatGptApps.ts";
 import { trackAgentProcess, AgentScope } from "@t3tools/shared/AgentScope";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
@@ -715,6 +718,8 @@ function codexDynamicToolOutput(
 
 const projectCodexDynamicToolItem = Effect.fn("CodexAdapterV2.projectDynamicToolItem")(function* (
   item: CodexDynamicToolItem,
+  // chronos: optional installed ChatGPT apps for resolving connector names and icons.
+  apps?: ReadonlyArray<ServerProviderApp> | undefined,
 ): Effect.fn.Return<CodexDynamicToolProjection, never, Digest.Digest> {
   const output =
     item.type === "mcpToolCall" ? codexMcpToolOutput(item) : codexDynamicToolOutput(item);
@@ -723,7 +728,7 @@ const projectCodexDynamicToolItem = Effect.fn("CodexAdapterV2.projectDynamicTool
       ? `${item.server}.${item.tool}`
       : [trimText(item.namespace), item.tool].filter(Boolean).join(".");
   const presentation: McpToolPresentation =
-    item.type === "mcpToolCall" ? yield* mcpToolPresentation(item) : {};
+    item.type === "mcpToolCall" ? yield* mcpToolPresentation(item, apps) : {};
   const title =
     dynamicToolTitle(toolName, item.arguments, presentation.title) ?? presentation.title;
   const toolSurface = presentation.toolSurface ?? dynamicToolSurface(toolName, item.arguments);
@@ -2240,6 +2245,8 @@ export const layerAppServerClientFactory: Layer.Layer<
           launchArgs: resolveCodexLaunchArgs(input.settings.launchArgs, input.environment),
           cwd: yield* HostProcess.WorkingDirectory,
           environment,
+          // chronos: apply the Codex ChatGPT apps/plugins toggle to app-server sessions.
+          chatGptApps: input.settings.chatGptApps,
         }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
         const { command, unit } = yield* makeCodexAppServerSpawnCommand({
           command: binaryPath,
@@ -2308,7 +2315,8 @@ export const createCodexAdapterV2 = Effect.fn("CodexAdapterV2.createCodexAdapter
     Pick<CodexAdapterV2Options, "viewedIdlePolicy">,
   hooks: Pick<
     CodexAdapterV2Options,
-    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models"
+    // chronos: accept live ChatGPT apps snapshot accessor alongside models.
+    "onUsageLimits" | "resolveRuntime" | "compatibility" | "models" | "apps"
   > = {},
 ) {
   const clientFactory = yield* CodexAppServerClientFactory;
@@ -2371,6 +2379,8 @@ export interface CodexAdapterV2Options {
   readonly onUsageLimits?: ManagedServerProvider["applyUsageLimits"];
   /** The provider's published models, read per turn for catalog defaults. */
   readonly models?: Effect.Effect<ReadonlyArray<ServerProviderModel>>;
+  // chronos: published ChatGPT apps for $app mentions and tool-call display names.
+  readonly apps?: Effect.Effect<ReadonlyArray<ServerProviderApp>>;
   readonly resolveRuntime?: Effect.Effect<CodexEffectiveRuntime, ProviderSetupError, Scope.Scope>;
   readonly compatibility?: (
     version: string,
@@ -4579,6 +4589,12 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               type: "text",
               text,
             });
+            // chronos: emit structured Codex UserInput mention items for $app references.
+            const installedApps =
+              adapterOptions.apps === undefined ? [] : yield* adapterOptions.apps;
+            for (const mention of extractCodexAppMentions(text, installedApps)) {
+              inputItems.push(mention);
+            }
           }
           let sendAudio: boolean | undefined;
           let audioBytes = 0;
@@ -5159,7 +5175,12 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               nativeItemId: item.id,
             });
             const { ordinal, startedAt } = yield* resolveItemPosition(context, item.id);
-            const projection = yield* projectCodexDynamicToolItem(item).pipe(
+            // chronos: resolve ChatGPT app names and icons when projecting mcpToolCall items.
+            const installedApps =
+              item.type === "mcpToolCall" && adapterOptions.apps !== undefined
+                ? yield* adapterOptions.apps
+                : undefined;
+            const projection = yield* projectCodexDynamicToolItem(item, installedApps).pipe(
               Effect.provideService(Digest.Digest, digest),
             );
             const node: OrchestrationV2ExecutionNode = {

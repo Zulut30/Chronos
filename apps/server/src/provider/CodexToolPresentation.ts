@@ -1,8 +1,11 @@
 import type {
+  ServerProviderApp,
   ToolActivityIcon,
   ToolActivityNativeAppReference,
   ToolActivitySource,
 } from "@t3tools/contracts";
+// chronos: resolve ChatGPT app names, actions, and icons on Codex MCP tool calls.
+import { resolveCodexAppToolContext } from "../chronos/codexChatGptApps.ts";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
@@ -133,6 +136,8 @@ export interface McpToolPresentation {
 export const mcpToolPresentation = Effect.fn("CodexToolPresentation.mcpToolPresentation")(
   function* (
     item: Extract<CodexLifecycleItem, { readonly type: "mcpToolCall" }>,
+    // chronos: optional installed ChatGPT apps for resolving connector names and icons.
+    apps?: ReadonlyArray<ServerProviderApp> | undefined,
   ): Effect.fn.Return<McpToolPresentation, never, Digest.Digest> {
     const result = asUnknownRecord(item.result);
     const metadata = asUnknownRecord(result?._meta);
@@ -223,14 +228,23 @@ export const mcpToolPresentation = Effect.fn("CodexToolPresentation.mcpToolPrese
       };
     }
 
+    // chronos: resolve ChatGPT app display name, action title, and icon from appContext or catalog.
+    const resolvedApp = resolveCodexAppToolContext({
+      server: item.server,
+      tool: item.tool,
+      appContext,
+      apps,
+    });
     return integrationToolPresentation({
-      serverName: appContext?.connectorId ?? item.server,
+      serverName: resolvedApp.serverName,
       toolName: item.tool,
-      title: appContext?.actionName,
-      serverDisplayName: appContext?.appName,
+      title: resolvedApp.title,
+      serverDisplayName: resolvedApp.serverDisplayName,
       source: sourceMetadata,
-      iconUrl: sourceLogo?._tag === "themed-logo" ? sourceLogo.logoUrl : undefined,
-      iconUrlDark: sourceLogo?._tag === "themed-logo" ? sourceLogo.logoUrlDark : undefined,
+      iconUrl:
+        sourceLogo?._tag === "themed-logo" ? sourceLogo.logoUrl : resolvedApp.iconUrl,
+      iconUrlDark:
+        sourceLogo?._tag === "themed-logo" ? sourceLogo.logoUrlDark : resolvedApp.iconUrlDark,
     });
   },
 );
