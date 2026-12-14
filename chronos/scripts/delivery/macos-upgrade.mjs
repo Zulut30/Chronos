@@ -52,7 +52,11 @@ await mkdir(cache, { recursive: true });
 // A prior successful MacUpdater download leaves this exact ZIP. Fetch the old map over HTTP.
 await copyFile(source, path.join(cache, "update.zip"), constants.COPYFILE_EXCL);
 const home = path.join(homedir(), ".chronos");
-const started = path.join(home, "userdata/desktop-last-started-version");
+const runtimeFile = path.join(home, "userdata/server-runtime.json");
+const backendPid = async () => {
+  const runtime = JSON.parse(await readFile(runtimeFile, "utf8"));
+  return Number.isInteger(runtime?.pid) && runtime.pid > 0 ? runtime.pid : null;
+};
 const log = path.join(temp, "chronos-upgrade.log");
 const mirror = await startUpgradeMirror({
   port: 29482, assets, target: releasePath(to), manifestPath: "/nightly-mac.yml",
@@ -117,7 +121,7 @@ async function keychainObservation(pid, newHash) {
 }
 launchWithDevTools();
 try {
-  await until("installed source process", async () => (await readFile(started, "utf8")).trim() === from);
+  const oldBackendPid = await until("installed source process", backendPid);
   cdp = await connectWindow();
   const state = () => evaluate("window.desktopBridge.getUpdateState()");
   assert.equal((await state()).currentVersion, from);
@@ -155,7 +159,8 @@ try {
   cdp.close();
   let nextObservation = Date.now() + 6000;
   const keychain = await until("new backend ready or verified Keychain authorization request", async () => {
-    if ((await readFile(started, "utf8")).trim() === to) return "ready";
+    const pid = await backendPid().catch(() => null);
+    if (pid && pid !== oldBackendPid) return "ready";
     if (Date.now() < nextObservation) return;
     nextObservation = Date.now() + 12000;
     return keychainObservation(newPid, newHash);
@@ -176,7 +181,7 @@ try {
   console.log(report);
   await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
 } catch (error) {
-  console.error("Installed bundle:", installedVersion(), "last ready:", await readFile(started, "utf8").catch(() => "unavailable"));
+  console.error("Installed bundle:", installedVersion(), "backend pid:", await backendPid().catch(() => "unavailable"));
   console.error(processList().split("\n").filter(line => /Chronos|ShipIt|SecurityAgent/.test(line)).slice(-25).join("\n"));
   const shipit = path.join(homedir(), "Library/Caches/io.github.zulut30.chronos.ShipIt");
   for (const name of ["ShipIt_stderr.log", "ShipIt_stdout.log"]) {

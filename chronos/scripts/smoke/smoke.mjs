@@ -482,19 +482,23 @@ async function waitForAppHydrated(client, timeoutMs = 45_000) {
 async function maybeDismissOnboarding(client, readyProvider, verifyRussianNotice) {
   const info = await client.probe("appInfo");
   if (info.pathname !== "/welcome") return { dismissed: false };
-  const res = await client.probe("dismissOnboarding", { readyProvider, verifyRussianNotice });
-  if (!res?.clicked) {
-    return { dismissed: false, detail: res };
-  }
   const deadline = Date.now() + 15_000;
+  let lastClick = null;
+  let lastDetail = null;
   while (Date.now() < deadline) {
+    const res = await client.probe("dismissOnboarding", { readyProvider, verifyRussianNotice });
+    if (res?.clicked) lastClick = res.clickedText;
+    else lastDetail = res;
     await client.pumpFrames(1, 250);
     const cur = await client.probe("appInfo");
     if (cur.pathname && cur.pathname !== "/welcome") {
-      return { dismissed: true, clickedText: res.clickedText, landedOn: cur.pathname };
+      return { dismissed: true, clickedText: lastClick, landedOn: cur.pathname };
     }
   }
-  return { dismissed: false, detail: "Still on /welcome after clicking skip button" };
+  return {
+    dismissed: false,
+    detail: lastClick ? "Still on /welcome after clicking skip button" : lastDetail,
+  };
 }
 
 // A fresh profile hydrates before FirstRunGate chooses the wizard, and the gate redirects only

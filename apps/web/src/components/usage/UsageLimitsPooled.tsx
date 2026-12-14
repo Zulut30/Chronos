@@ -4,6 +4,7 @@ import {
   collectHttpQuotaSources,
   collectLimitAccounts,
   collectLimitPools,
+  type LimitPresentations,
   remainingPercent,
   usageLimitDisplayPercent,
 } from "@t3tools/shared/usageLimits";
@@ -55,13 +56,18 @@ function ManageUsageButton({ link }: { readonly link: ExternalUsageLink }) {
 
 export function UsageLimitsSection({
   now: refreshedAt,
-  accessPrompts,
+  accessPrompts = [],
+  presentations: presentationsOverride,
 }: {
   readonly now: number;
-  readonly accessPrompts: readonly UsageAccessPrompt[];
+  readonly accessPrompts?: readonly UsageAccessPrompt[];
+  // chronos: optional presentations override for browser regression tests.
+  readonly presentations?: LimitPresentations;
 }) {
-  const now = Math.max(refreshedAt, Date.parse(`${useNowMinute()}:00Z`));
-  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
+  const nowMinute = Date.parse(`${useNowMinute()}:00Z`);
+  const now = presentationsOverride ? refreshedAt : Math.max(refreshedAt, nowMinute);
+  const livePresentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
+  const presentations = presentationsOverride ?? livePresentations;
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const gt = useGT();
   const m = useMessages();

@@ -376,6 +376,11 @@
       const buttons = [...document.querySelectorAll("button")].filter(
         (b) => isElementVisible(b) && !b.disabled,
       );
+      const signInSkip = buttons.find((b) => /Пропустить пока|Skip for now/i.test(b.innerText || ""));
+      if (signInSkip) {
+        signInSkip.click();
+        return { wasWelcome: true, clicked: true, clickedText: (signInSkip.innerText || "").trim(), step: "sign-in" };
+      }
       const target =
         buttons.find((b) => /Начать без агента|Start without an agent/i.test(b.innerText || "")) ||
         buttons.find((b) => /Пропустить|Skip/i.test(b.innerText || "")) ||

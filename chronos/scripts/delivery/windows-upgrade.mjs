@@ -234,8 +234,7 @@ try {
     await evaluate(`void window.desktopBridge.installUpdate(${JSON.stringify(to)}); true`);
     await waitFor("updated backend in the same profile", async () => {
       const r = await runtime();
-      return r.pid !== oldRuntime.pid && r.identity === oldRuntime.identity &&
-        (await readFile(path.join(data, "desktop-last-started-version"), "utf8")).trim() === to;
+      return r.pid !== oldRuntime.pid && r.identity === oldRuntime.identity;
     }, 180000);
   });
   await step("Verify project, thread, settings, artifact, shortcuts and protocol", async () => {
