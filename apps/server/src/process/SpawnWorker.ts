@@ -1,4 +1,5 @@
-// @effect-diagnostics nodeBuiltinImport:off globalTimers:off - worker threads, idle timers and Node streams implement the platform spawner boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- worker threads and Node streams implement the platform spawner boundary.
+// oxlint-disable effecttsgo/global-timers -- idle worker timer retires the warm launcher thread after inactivity.
 import * as NodeEvents from "node:events";
 import type * as NodeChildProcess from "node:child_process";
 import * as NodeStream from "node:stream";

@@ -638,8 +638,8 @@
   {
     "selector": "div.grid p.truncate.text-sm.font-medium",
     "owner": "apps/web/src/components/settings/EnvironmentRow.tsx",
-    "marker": "<p className=\"truncate text-sm font-medium text-foreground\"",
-    "compiled": "truncate text-sm font-medium",
+    "marker": "className=\"truncate text-left text-sm font-medium text-foreground\"",
+    "compiled": "truncate text-left text-sm font-medium",
     "modules": [
       "50"
     ]
