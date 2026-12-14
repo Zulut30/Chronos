@@ -1,4 +1,5 @@
 import { verifyAnchors, verifyPickerContext, globals } from "./verify-seams.mjs";
+import { settingsDriver } from "./features/ui-language.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -229,7 +230,11 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
 
   // Restore a saved Subagents tab in the disposable thread, as on first launch after an update.
   await client.probe("seedSubagentsTab", { threadKey: thread.slice(1).replace("/", ":") });
+  client.clearEvents();
   await client.send("Page.reload");
+  // Capturing a frame during the renderer swap can leave Chromium's screenshot request pending.
+  await settingsDriver(client).until("reloaded thread document", () =>
+    client.events.some(event => event.method === "Page.loadEventFired"));
   const follow = "[data-right-panel-tabbar] [data-oly-tabctl] button[data-a=follow]";
   await wait({ allSelectors: [follow, "[data-right-panel-tab-list] [data-active-tab=true]"] });
   // Each click synchronizes the controls again. The second restores the original preference.
