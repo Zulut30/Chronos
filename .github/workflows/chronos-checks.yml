@@ -87,10 +87,15 @@ jobs:
           "$runtime" --test ../../chronos/services/*/*.test.mjs
 
       - name: Chronos desktop module lint
-        run: vp lint apps/desktop/src/chronos
+        run: pnpm exec effect-tsgo vp lint apps/desktop/src/chronos
 
       - name: Typecheck
-        run: vp run --filter @t3tools/contracts --filter @t3tools/shared --filter @t3tools/web --filter @t3tools/desktop --filter @t3tools/scripts typecheck
+        run: |
+          for pkg in packages/contracts packages/shared apps/web apps/desktop scripts; do
+            echo "::group::Typecheck $pkg"
+            pnpm exec effect-tsgo tsc --noEmit -p "$pkg/tsconfig.json"
+            echo "::endgroup::"
+          done
 
       - name: Check Olympus module and translation contracts
         run: |
@@ -159,7 +164,7 @@ jobs:
           install-args: --filter=t3... --filter=@t3tools/scripts... --filter=@t3tools/evals...
       - name: Server typecheck
         id: server_types
-        run: vp run --filter t3 typecheck
+        run: pnpm exec effect-tsgo tsc --noEmit -p apps/server/tsconfig.json
       - name: Diagnose provider and server type errors at their source
         if: failure() && steps.server_types.outcome == 'failure'
         run: |

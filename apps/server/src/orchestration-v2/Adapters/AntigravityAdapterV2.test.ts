@@ -58,7 +58,7 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
-import * as ChildProcessSpawner from "effect/unstable/process/ChildProcessSpawner";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import type * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpErrors from "effect-acp/errors";
 
@@ -1589,7 +1589,7 @@ describe("AntigravityAdapterV2 work after the prompt ends", () => {
         assert.isFalse(yield* harness.session.hasPendingBackgroundWork!);
         assert.equal(yield* fs.readFileString(path.join(directory, "prompts")), "prompt\n");
         assert.lengthOf(offers, 1);
-      }).pipe(Effect.provide(layerSession), Effect.timeout("18 seconds")),
+      }).pipe(Effect.scoped, Effect.provide(layerSession), Effect.timeout("18 seconds")),
     20_000,
   );
   it.effect("continues in one run when a finished daemon wakes the agent", () =>
