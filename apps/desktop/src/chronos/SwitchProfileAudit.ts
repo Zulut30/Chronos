@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- This offline check runs before the desktop layers and only reads a staged copy.
+// oxlint-disable effecttsgo/node-builtin-import -- This offline check runs before the desktop layers and only reads a staged copy.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeOS from "node:os";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Publication needs atomic no-clobber links and exact file bytes.
+// oxlint-disable effecttsgo/node-builtin-import -- Publication needs atomic no-clobber links and exact file bytes.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";

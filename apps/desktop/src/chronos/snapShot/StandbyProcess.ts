@@ -1,4 +1,4 @@
-// @effect-diagnostics globalTimers:off -- A standby child has no Effect scope. Taking it cancels expiry.
+// oxlint-disable effecttsgo/global-timers -- A standby child has no Effect scope. Taking it cancels expiry.
 export function makeStandbyProcess<T extends { readonly alive: boolean; readonly close: () => void }>(
   start: () => T,
   idleMs: number | undefined,

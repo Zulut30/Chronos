@@ -272,7 +272,10 @@ export const make = Effect.gen(function* () {
 
   const toSummary = (pull: Json.SourcePullDetail, input: ProviderRepositoryRef) => {
     // chronos: narrow optional-chained autoMerge method explicitly for effect-tsgo 0.76.
-    const autoMergeMethod = pull.autoMerge?.method;
+    const autoMergeMethod: "merge" | "squash" | undefined =
+      pull.autoMerge?.method === "merge" || pull.autoMerge?.method === "squash"
+        ? pull.autoMerge.method
+        : undefined;
     return {
       ...Json.toChangeRequest(pull, input),
       ...(pull.headSha === null ? {} : { headSha: pull.headSha }),
@@ -284,9 +287,7 @@ export const make = Effect.gen(function* () {
             ? ("conflicting" as const)
             : ("unknown" as const),
       autoMergeEnabled: pull.autoMerge != null,
-      ...(autoMergeMethod === "merge" || autoMergeMethod === "squash"
-        ? { autoMergeMethod }
-        : {}),
+      ...(autoMergeMethod !== undefined ? { autoMergeMethod } : {}),
     };
   };
 

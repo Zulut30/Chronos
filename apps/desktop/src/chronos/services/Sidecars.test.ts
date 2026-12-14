@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The test uses fake native child handles and a temporary service log directory.
+// oxlint-disable effecttsgo/node-builtin-import -- The test uses fake native child handles and a temporary service log directory.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

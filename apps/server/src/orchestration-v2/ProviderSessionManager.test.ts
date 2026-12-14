@@ -1828,7 +1828,7 @@ function makePendingRuntimeRequestEvents(input: {
         occurredAt: input.now,
         payload: turnItem,
       },
-    ] satisfies ReadonlyArray<OrchestrationV2DomainEvent>;
+    ];
     return { requestId, nodeId, events };
   });
 }

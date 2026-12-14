@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- The shared-home guard runs synchronously before Electron or any Effect layer opens user data.
+// oxlint-disable effecttsgo/node-builtin-import -- The shared-home guard runs synchronously before Electron or any Effect layer opens user data.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";

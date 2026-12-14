@@ -1,5 +1,5 @@
 import * as Electron from "electron";
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Electron resolves the packaged preload before attaching a guest.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Electron resolves the packaged preload before attaching a guest.
 import * as NodePath from "node:path";
 
 interface Runtime {

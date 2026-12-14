@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- This regression uses a private loopback HTTP fixture.
+// oxlint-disable effecttsgo/node-builtin-import -- This regression uses a private loopback HTTP fixture.
 import * as NodeHttp from "node:http";
 import type * as NodeNet from "node:net";
 import { expect, it, vi } from "vite-plus/test";
@@ -11,7 +11,9 @@ const fixture = vi.hoisted(() => ({
   onBeforeRequest: vi.fn(),
   fetch: vi.fn(() => Promise.reject(new Error("Chromium rejected the cross-port HTML response"))),
 }));
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Electron session and sidecar ports are mocked for this isolated loopback test.
 vi.mock("./Sidecars.ts", () => ({ services: fixture.services }));
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Electron session and sidecar ports are mocked for this isolated loopback test.
 vi.mock("electron", () => ({
   session: { defaultSession: {
     protocol: { handle: fixture.handle }, webRequest: { onBeforeRequest: fixture.onBeforeRequest },
