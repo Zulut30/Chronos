@@ -1684,10 +1684,9 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   }, [props.activeSurfaceId, tabScrollState.hasOverflow]);
 
   const attachTabStrip = (strip: HTMLDivElement | null) => {
-    const list = strip?.querySelector<HTMLDivElement>("[data-right-panel-tab-list]");
-    const viewport = tabScrollViewport(list ?? null);
-    if (!strip || !list || !viewport) return;
-    tabListRef.current = list;
+    const viewport = tabScrollViewport(strip);
+    if (!strip || !viewport) return;
+    tabListRef.current = strip;
 
     const update = () => updateTabScrollState(viewport, strip.clientWidth);
     // Only a vertical mouse wheel is translated. Horizontal input scrolls natively, since
@@ -1767,7 +1766,12 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         )}
         data-right-panel-tabbar
       >
-        <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
+        {/* chronos: Olympus inserts controls after the list and finds them as direct children of the bar. */}
+        <div
+          ref={attachTabStrip}
+          className="flex h-full min-w-0 flex-1 items-center gap-1"
+          data-right-panel-tab-list
+        >
           <ScrollArea
             radius="none"
             hideScrollbars
@@ -1776,7 +1780,6 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             data-drag-region-clipped-no-drag={
               ownsDesktopTitleBar && tabScrollState.hasOverflow ? "" : undefined
             }
-            data-right-panel-tab-list
             onKeyDown={(event) => {
               if (!hasSelection || event.key !== "Escape" || event.defaultPrevented) return;
               event.preventDefault();

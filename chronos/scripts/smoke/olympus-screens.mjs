@@ -1,4 +1,5 @@
 import { verifyAnchors, verifyPickerContext, globals } from "./verify-seams.mjs";
+import { settingsDriver } from "./features/ui-language.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -226,5 +227,40 @@ export async function verifyOlympusScreens({ launchedPid, client, opts, checks, 
   await verifyAnchors(ready, client, "picker");
   await verifyPickerContext(client);
   await press("Escape", 27);
-  return results;
+
+  // Restore a saved Subagents tab in the disposable thread, as on first launch after an update.
+  await client.probe("seedSubagentsTab", { threadKey: thread.slice(1).replace("/", ":") });
+  client.clearEvents();
+  await client.send("Page.reload");
+  // Capturing a frame during the renderer swap can leave Chromium's screenshot request pending.
+  await settingsDriver(client).until("reloaded thread document", () =>
+    client.events.some(event => event.method === "Page.loadEventFired"));
+  const follow = "[data-right-panel-tabbar] [data-oly-tabctl] button[data-a=follow]";
+  await wait({ allSelectors: [follow, "[data-right-panel-tab-list] [data-active-tab=true]"] });
+  // Windows takes titlebar-area-width from the actual window even when CDP emulates a wider viewport.
+  await client.send("Emulation.clearDeviceMetricsOverride");
+  const sidebar = "button[data-sidebar=trigger]";
+  const sidebarOpen = (await client.probe("checkReady", { selector: sidebar + "[aria-pressed=true]" })).ready;
+  try {
+    if (sidebarOpen) await act({ type: "click", selector: sidebar });
+    // Each click synchronizes the controls again. The second restores the original preference.
+    await act({ type: "click", selector: follow });
+    await act({ type: "click", selector: follow });
+    await settle(client);
+    const header = await client.probe("rightPanelHeader");
+    const shot = await client.send("Page.captureScreenshot", {
+      format: "png", clip: header.clip, captureBeyondViewport: false,
+    });
+    writeFileSync(join(folder, "right-panel-tabbar.png"), Buffer.from(shot.data, "base64"));
+    assert.deepEqual(header.tabs, ["Субагенты"]);
+    assert.ok(header.titleClickable, "the active tab title must be visible and clickable");
+    assert.equal(header.groups, 1, "Olympus tab controls after repeated synchronization");
+    assert.deepEqual(header.actions, ["split", "follow"]);
+    assert.deepEqual(header.outside, [], "buttons outside the right panel header");
+    assert.deepEqual(header.overlaps, [], "overlapping right panel header buttons");
+    return [...results, { name: "right-panel-tabbar", ...header }];
+  } finally {
+    if (sidebarOpen) await act({ type: "click", selector: sidebar + "[aria-pressed=false]", optional: true });
+    await client.send("Emulation.setDeviceMetricsOverride", { ...checks.viewport, mobile: false });
+  }
 }
