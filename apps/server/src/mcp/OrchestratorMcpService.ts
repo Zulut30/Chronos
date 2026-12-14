@@ -2052,6 +2052,7 @@ const make = Effect.gen(function* () {
     if (
       input.delegated &&
       requestedOptions === undefined &&
+      input.target?.options === undefined &&
       !inheritsOptions &&
       !antigravityTarget
     ) {
